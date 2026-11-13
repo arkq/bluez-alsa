@@ -34,6 +34,8 @@
 #include "alsa-pcm.h"
 #include "dbus.h"
 #include "delay-report.h"
+#include "io-worker-media-player.h"
+#include "media-control.h"
 #include "shared/dbus-client.h"
 #include "shared/dbus-client-pcm.h"
 #include "shared/defs.h"
@@ -84,6 +86,7 @@ struct io_worker {
 	atomic_bool active;
 	/* human-readable BT address */
 	char addr[18];
+	struct media_control mc;
 };
 
 static unsigned int verbose = 0;
@@ -343,37 +346,6 @@ static struct io_worker * get_active_io_worker(void) {
 	return w;
 }
 
-static int pause_device_player(const struct ba_pcm * ba_pcm) {
-
-	DBusMessage * msg = NULL, * rep = NULL;
-	DBusError err = DBUS_ERROR_INIT;
-	char path[160];
-	int ret = 0;
-
-	snprintf(path, sizeof(path), "%s/player0", ba_pcm->device_path);
-	msg = dbus_message_new_method_call("org.bluez", path, "org.bluez.MediaPlayer1", "Pause");
-
-	if ((rep = dbus_connection_send_with_reply_and_block(dbus_ctx.conn, msg,
-	                                                     DBUS_TIMEOUT_USE_DEFAULT, &err)) == NULL) {
-		warn("Couldn't pause player: %s", err.message);
-		dbus_error_free(&err);
-		goto fail;
-	}
-
-	debug("Requested playback pause");
-	goto final;
-
-fail:
-	ret = -1;
-
-final:
-	if (msg != NULL)
-		dbus_message_unref(msg);
-	if (rep != NULL)
-		dbus_message_unref(rep);
-	return ret;
-}
-
 /**
  * Update BlueALSA PCM volume according to ALSA mixer element. */
 static int io_worker_mixer_volume_sync_ba_pcm(
@@ -620,9 +592,6 @@ static void * io_worker_routine(struct io_worker * w) {
 	struct delay_report dr;
 	delay_report_init(&dr, &dbus_ctx, &w->ba_pcm);
 
-	size_t pause_retry_pcm_samples = pcm_1s_samples;
-	size_t pause_retries = 0;
-
 	int timeout = -1;
 
 	debug("Starting IO loop");
@@ -670,16 +639,28 @@ static void * io_worker_routine(struct io_worker * w) {
 			goto fail;
 		}
 
-		if (poll_rv == 0 &&
-		    ba_pcm_running &&
-		    w->active &&
-		    ffb_blen_out(&read_buffer) == 0 &&
-		    !alsa_pcm_is_running(&w->alsa_pcm)) {
-			/* The BT device is in the running state, but is not sending audio
-			 * frames. As there is no work for the ALSA device to do we simply
-			 * wait for more audio to arrive from the server. */
-			timeout = -1;
-			continue;
+		if (poll_rv == 0) {
+			if (ba_pcm_running) {
+				if (w->active &&
+				    ffb_blen_out(&read_buffer) == 0 &&
+				    !alsa_pcm_is_running(&w->alsa_pcm)) {
+
+					/* The BT device is in the running state, but is not sending audio
+					 * frames. As there is no work for the ALSA device to do we simply
+					 * wait for more audio to arrive from the server. */
+					timeout = -1;
+					continue;
+				}
+			}
+			else if (media_control_pcm_is_media(&w->ba_pcm) &&
+			         w->mc.state == MEDIA_CONTROL_PLAYER_STATE_PAUSING) {
+				/* The BT device has stopped streaming; clear any remaining frames in
+				 * the read buffer. */
+				ffb_rewind(&read_buffer);
+				w->mc.state = MEDIA_CONTROL_PLAYER_STATE_UNKNOWN;
+				timeout = -1;
+				continue;
+			}
 		}
 
 		if (fds[0].revents & POLLIN)
@@ -745,20 +726,21 @@ static void * io_worker_routine(struct io_worker * w) {
 			single_playback_mutex_locked = true;
 
 			if (get_active_io_worker() != NULL) {
-				/* In order not to flood BT connection with AVRCP packets,
-				 * we are going to send pause command every 0.5 second. */
-				if (pause_retries < 5 &&
-				    (pause_retry_pcm_samples += read_samples) > pcm_1s_samples / 2) {
-					if (pause_device_player(&w->ba_pcm) == -1)
-						/* pause command does not work, stop further requests */
-						pause_retries = 5;
-					pause_retry_pcm_samples = 0;
-					pause_retries++;
-					timeout = 100;
+				pthread_mutex_unlock(&single_playback_mutex);
+				single_playback_mutex_locked = false;
+				/* Sleep briefly before calling poll() again to avoid high CPU usage
+				 * from rapid small reads from the FIFO. */
+				usleep(2 * pcm_period_time);
+				if (media_control_pcm_is_media(&w->ba_pcm)) {
+					/* Sleep a little longer for a media control device because some
+					 * media players can fail if paused too soon after starting. */
+					usleep(200000);
+					pthread_mutex_lock(&w->mutex);
+					media_control_pause_player(&w->mc, dbus_ctx.conn);
+					pthread_mutex_unlock(&w->mutex);
 				}
 				continue;
 			}
-
 		}
 
 		if (!alsa_pcm_is_open(&w->alsa_pcm)) {
@@ -989,8 +971,6 @@ static void * io_worker_routine(struct io_worker * w) {
 
 device_inactive:
 		debug("BT device marked as inactive: %s", w->addr);
-		pause_retry_pcm_samples = pcm_1s_samples;
-		pause_retries = 0;
 		timeout = -1;
 
 close_alsa:
@@ -1107,6 +1087,13 @@ static struct io_worker * supervise_io_worker_start(const struct ba_pcm * ba_pcm
 	alsa_pcm_init(&worker->alsa_pcm);
 	alsa_mixer_init(&worker->alsa_mixer, io_worker_mixer_event_callback, worker);
 	worker->active = !force_single_playback;
+	worker->mc = (struct media_control) { 0 };
+
+	if (force_single_playback && media_control_pcm_is_media(ba_pcm)) {
+		media_control_init(&worker->mc, ba_pcm->device_path, dbus_ctx.conn);
+		debug("Initial player for %s: %s", worker->addr,
+		      worker->mc.connected ? worker->mc.player_path : "NONE");
+	}
 
 	debug("Starting IO worker %s", worker->addr);
 	if ((errno = pthread_create(&worker->thread, NULL,
@@ -1247,6 +1234,41 @@ static DBusHandlerResult dbus_signal_handler(DBusConnection * conn, DBusMessage 
 
 fail:
 	return DBUS_HANDLER_RESULT_NOT_YET_HANDLED;
+}
+
+void io_worker_media_player_update_path(const char * device_path, const char * player_path) {
+	pthread_rwlock_rdlock(&workers_lock);
+	for (size_t i = 0; i < workers_size; i++)
+		if (workers[i] &&
+		    strcmp(workers[i]->ba_pcm.device_path, device_path) == 0 &&
+		    media_control_pcm_is_media(&workers[i]->ba_pcm)) {
+
+			struct io_worker * w = workers[i];
+			pthread_mutex_lock(&w->mutex);
+			media_control_update_player_path(&w->mc, player_path);
+			pthread_mutex_unlock(&workers[i]->mutex);
+			debug("Updated player for %s: %s", workers[i]->addr,
+			      w->mc.connected ? w->mc.player_path : "NONE");
+			break;
+		}
+	pthread_rwlock_unlock(&workers_lock);
+}
+
+void io_worker_media_player_update_status(
+		const char * player_path,
+		const char * status) {
+
+	pthread_rwlock_rdlock(&workers_lock);
+	for (size_t i = 0; i < workers_size; i++) {
+		if (workers[i] == NULL || !media_control_pcm_is_media(&workers[i]->ba_pcm))
+			continue;
+		if (workers[i]->mc.connected && strcmp(workers[i]->mc.player_path, player_path) == 0) {
+			pthread_mutex_lock(&workers[i]->mutex);
+			media_control_update_player_status(&workers[i]->mc, status);
+			pthread_mutex_unlock(&workers[i]->mutex);
+		}
+	}
+	pthread_rwlock_unlock(&workers_lock);
 }
 
 int main(int argc, char * argv[]) {
@@ -1594,6 +1616,9 @@ int main(int argc, char * argv[]) {
 		error("Couldn't add D-Bus filter: %s", err.message);
 		return EXIT_FAILURE;
 	}
+
+	if (force_single_playback)
+		media_control_dbus_add_signal_handler(&dbus_ctx);
 
 	if (!ba_dbus_pcm_get_all(&dbus_ctx, &ba_pcms, &ba_pcms_count, &err))
 		warn("Couldn't get BlueALSA PCM list: %s", err.message);
