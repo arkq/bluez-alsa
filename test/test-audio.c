@@ -36,7 +36,6 @@ CK_START_TEST(test_audio_interleave_deinterleave_s16_2le) {
 	ck_assert_mem_eq(dest_ch2, ch2, sizeof(ch2));
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_audio_interleave_deinterleave_s32_4le) {
 
@@ -64,7 +63,6 @@ CK_START_TEST(test_audio_interleave_deinterleave_s32_4le) {
 	ck_assert_mem_eq(dest_ch3, ch3, sizeof(ch3));
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_audio_scale_s16_2le) {
 
@@ -113,7 +111,6 @@ CK_START_TEST(test_audio_scale_s16_2le) {
 	ck_assert_mem_eq(tmp, half_r, sizeof(half_r));
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_audio_scale_s32_4le) {
 
@@ -145,22 +142,18 @@ CK_START_TEST(test_audio_scale_s32_4le) {
 	ck_assert_mem_eq(tmp, half_r, sizeof(half_r));
 
 }
-CK_END_TEST
 
 int main(void) {
 
 	Suite * s = suite_create(__FILE__);
-	TCase * tc = tcase_create(__FILE__);
 	g_autoptr(SRunner) sr = srunner_create(s);
 
-	suite_add_tcase(s, tc);
+	suite_add_test(s, test_audio_interleave_deinterleave_s16_2le, NULL, NULL);
+	suite_add_test(s, test_audio_interleave_deinterleave_s32_4le, NULL, NULL);
+	suite_add_test(s, test_audio_scale_s16_2le, NULL, NULL);
+	suite_add_test(s, test_audio_scale_s32_4le, NULL, NULL);
 
-	tcase_add_test(tc, test_audio_interleave_deinterleave_s16_2le);
-	tcase_add_test(tc, test_audio_interleave_deinterleave_s32_4le);
-	tcase_add_test(tc, test_audio_scale_s16_2le);
-	tcase_add_test(tc, test_audio_scale_s32_4le);
-
-	srunner_run_all(sr, CK_ENV);
+	srunner_run_tagged(sr, NULL, NULL, NULL, NULL, CK_ENV);
 	int nf = srunner_ntests_failed(sr);
 
 	return nf == 0 ? 0 : 1;

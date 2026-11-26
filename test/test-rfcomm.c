@@ -140,7 +140,6 @@ CK_START_TEST(test_rfcomm_hsp_ag) {
 	close(fd);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_rfcomm_hsp_hs) {
 
@@ -181,7 +180,6 @@ CK_START_TEST(test_rfcomm_hsp_hs) {
 	close(fd);
 
 }
-CK_END_TEST
 
 #if ENABLE_HFP_CODEC_SELECTION
 static void * test_rfcomm_hfp_ag_switch_codecs(void * userdata) {
@@ -335,7 +333,6 @@ CK_START_TEST(test_rfcomm_hfp_ag) {
 	close(fd);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_rfcomm_hfp_hf) {
 
@@ -445,7 +442,6 @@ CK_START_TEST(test_rfcomm_hfp_hf) {
 	close(fd);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_rfcomm_self_hfp_slc) {
 
@@ -491,7 +487,6 @@ CK_START_TEST(test_rfcomm_self_hfp_slc) {
 	pthread_mutex_unlock(&adapter->devices_mutex);
 
 }
-CK_END_TEST
 
 static void tc_setup(void) {
 
@@ -510,6 +505,11 @@ static void tc_setup(void) {
 
 }
 
+static void t_setup(TCase * tc) {
+	tcase_add_checked_fixture(tc, tc_setup, NULL);
+	tcase_set_timeout(tc, 10);
+}
+
 int main(void) {
 
 	struct sigaction sigact = { .sa_handler = SIG_IGN };
@@ -522,20 +522,15 @@ int main(void) {
 	device2 = ba_device_new(adapter, &addr2);
 
 	Suite * s = suite_create(__FILE__);
-	TCase * tc = tcase_create(__FILE__);
 	g_autoptr(SRunner) sr = srunner_create(s);
 
-	suite_add_tcase(s, tc);
-	tcase_add_checked_fixture(tc, tc_setup, NULL);
-	tcase_set_timeout(tc, 10);
+	suite_add_test(s, test_rfcomm_hsp_ag, NULL, t_setup);
+	suite_add_test(s, test_rfcomm_hsp_hs, NULL, t_setup);
+	suite_add_test(s, test_rfcomm_hfp_ag, NULL, t_setup);
+	suite_add_test(s, test_rfcomm_hfp_hf, NULL, t_setup);
+	suite_add_test(s, test_rfcomm_self_hfp_slc, NULL, t_setup);
 
-	tcase_add_test(tc, test_rfcomm_hsp_ag);
-	tcase_add_test(tc, test_rfcomm_hsp_hs);
-	tcase_add_test(tc, test_rfcomm_hfp_ag);
-	tcase_add_test(tc, test_rfcomm_hfp_hf);
-	tcase_add_test(tc, test_rfcomm_self_hfp_slc);
-
-	srunner_run_all(sr, CK_ENV);
+	srunner_run_tagged(sr, NULL, NULL, NULL, NULL, CK_ENV);
 	int nf = srunner_ntests_failed(sr);
 
 	ba_device_unref(device1);

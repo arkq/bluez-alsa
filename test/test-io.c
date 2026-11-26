@@ -11,6 +11,7 @@
 # define ENABLE_LDAC_IO_TEST    (ENABLE_LDAC && HAVE_LDAC_DECODE)
 #endif
 
+#include <ctype.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <getopt.h>
@@ -96,11 +97,6 @@
 
 #include "../src/a2dp.c"
 #include "../src/ba-transport.c"
-
-#define CHECK_VERSION ( \
-		(CHECK_MAJOR_VERSION << 16 & 0xff0000) | \
-		(CHECK_MINOR_VERSION << 8 & 0x00ff00) | \
-		(CHECK_MICRO_VERSION << 0 & 0x0000ff))
 
 void * a2dp_aac_dec_thread(struct ba_transport_pcm * t_pcm);
 void * a2dp_aac_enc_thread(struct ba_transport_pcm * t_pcm);
@@ -817,7 +813,6 @@ CK_START_TEST(test_a2dp_sbc) {
 	ba_transport_destroy(t2);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_a2dp_sbc_invalid_config) {
 
@@ -840,7 +835,6 @@ CK_START_TEST(test_a2dp_sbc_invalid_config) {
 	close(bt_fds[0]);
 
 }
-CK_END_TEST
 
 static void setup_a2dp_link(struct ba_transport * t_source, struct ba_transport * t_sink,
 		size_t mtu, int * fd_pcm_sink, int * fd_pcm_source) {
@@ -915,7 +909,6 @@ CK_START_TEST(test_a2dp_sbc_pcm_drain) {
 	close(fd_pcm_src);
 
 }
-CK_END_TEST
 
 static void * test_transport_destroy(void * userdata) {
 	struct ba_transport * t = userdata;
@@ -963,7 +956,6 @@ CK_START_TEST(test_a2dp_sbc_pcm_drain_and_close) {
 	close(fd_pcm_src);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_a2dp_sbc_pcm_drop) {
 
@@ -1053,7 +1045,6 @@ CK_START_TEST(test_a2dp_sbc_pcm_drop) {
 	close(fd_pcm_src);
 
 }
-CK_END_TEST
 
 #if ENABLE_MP3LAME
 CK_START_TEST(test_a2dp_mp3) {
@@ -1084,7 +1075,6 @@ CK_START_TEST(test_a2dp_mp3) {
 	ba_transport_destroy(t2);
 
 }
-CK_END_TEST
 #endif
 
 #if ENABLE_AAC
@@ -1118,7 +1108,6 @@ CK_START_TEST(test_a2dp_aac) {
 	ba_transport_destroy(t2);
 
 }
-CK_END_TEST
 #endif
 
 #if ENABLE_AAC
@@ -1171,7 +1160,6 @@ CK_START_TEST(test_a2dp_aac_configuration_select) {
 		}
 
 }
-CK_END_TEST
 #endif
 
 #if ENABLE_APTX_IO_TEST
@@ -1201,7 +1189,6 @@ CK_START_TEST(test_a2dp_aptx) {
 	ba_transport_destroy(t2);
 
 }
-CK_END_TEST
 #endif
 
 #if ENABLE_APTX_HD_IO_TEST
@@ -1231,7 +1218,6 @@ CK_START_TEST(test_a2dp_aptx_hd) {
 	ba_transport_destroy(t2);
 
 }
-CK_END_TEST
 #endif
 
 #if ENABLE_FASTSTREAM
@@ -1261,7 +1247,6 @@ CK_START_TEST(test_a2dp_faststream_music) {
 	ba_transport_destroy(t2);
 
 }
-CK_END_TEST
 #endif
 
 #if ENABLE_FASTSTREAM
@@ -1291,7 +1276,6 @@ CK_START_TEST(test_a2dp_faststream_voice) {
 	ba_transport_destroy(t2);
 
 }
-CK_END_TEST
 #endif
 
 #if ENABLE_LC3PLUS
@@ -1323,7 +1307,6 @@ CK_START_TEST(test_a2dp_lc3plus) {
 	ba_transport_destroy(t2);
 
 }
-CK_END_TEST
 #endif
 
 #if ENABLE_LDAC_IO_TEST
@@ -1358,7 +1341,6 @@ CK_START_TEST(test_a2dp_ldac) {
 	ba_transport_destroy(t2);
 
 }
-CK_END_TEST
 #endif
 
 #if ENABLE_LHDC
@@ -1390,7 +1372,6 @@ CK_START_TEST(test_a2dp_lhdc_v3) {
 	ba_transport_destroy(t2);
 
 }
-CK_END_TEST
 #endif
 
 #if ENABLE_OPUS
@@ -1420,7 +1401,6 @@ CK_START_TEST(test_a2dp_opus) {
 	ba_transport_destroy(t2);
 
 }
-CK_END_TEST
 #endif
 
 #if ENABLE_ASHA
@@ -1450,7 +1430,6 @@ CK_START_TEST(test_asha_g722) {
 	ba_transport_destroy(t2);
 
 }
-CK_END_TEST
 #endif
 
 CK_START_TEST(test_sco_cvsd) {
@@ -1471,7 +1450,6 @@ CK_START_TEST(test_sco_cvsd) {
 	ba_transport_destroy(t2);
 
 }
-CK_END_TEST
 
 #if ENABLE_MSBC
 CK_START_TEST(test_sco_msbc) {
@@ -1498,7 +1476,6 @@ CK_START_TEST(test_sco_msbc) {
 	ba_transport_destroy(t2);
 
 }
-CK_END_TEST
 #endif
 
 #if ENABLE_LC3_SWB
@@ -1525,69 +1502,15 @@ CK_START_TEST(test_sco_lc3_swb) {
 	ba_transport_destroy(t2);
 
 }
-CK_END_TEST
 #endif
+
+static void t_setup(TCase * tc) {
+	tcase_set_timeout(tc, aging_duration + 10);
+	if (input_bt_file != NULL || input_pcm_file != NULL)
+		tcase_set_timeout(tc, aging_duration + 3600);
+}
 
 int main(int argc, char * argv[]) {
-
-	const struct {
-		const char * name;
-#if CHECK_VERSION >= 0x000D00 /* 0.13.0 */
-		const TTest * tf;
-#else
-		TFun tf;
-#endif
-	} codecs[] = {
-		{ a2dp_codec_to_string(A2DP_CODEC_SBC), test_a2dp_sbc },
-		{ a2dp_codec_to_string(A2DP_CODEC_SBC), test_a2dp_sbc_invalid_config },
-		{ a2dp_codec_to_string(A2DP_CODEC_SBC), test_a2dp_sbc_pcm_drain },
-		{ a2dp_codec_to_string(A2DP_CODEC_SBC), test_a2dp_sbc_pcm_drain_and_close },
-		{ a2dp_codec_to_string(A2DP_CODEC_SBC), test_a2dp_sbc_pcm_drop },
-#if ENABLE_MP3LAME
-		{ a2dp_codec_to_string(A2DP_CODEC_MPEG12), test_a2dp_mp3 },
-#endif
-#if ENABLE_AAC
-		{ a2dp_codec_to_string(A2DP_CODEC_MPEG24), test_a2dp_aac },
-		{ a2dp_codec_to_string(A2DP_CODEC_MPEG24), test_a2dp_aac_configuration_select },
-#endif
-#if ENABLE_APTX_IO_TEST
-		{ a2dp_codec_to_string(A2DP_CODEC_VENDOR_ID(APTX_VENDOR_ID, APTX_CODEC_ID)), test_a2dp_aptx },
-#endif
-#if ENABLE_APTX_HD_IO_TEST
-		{ a2dp_codec_to_string(A2DP_CODEC_VENDOR_ID(APTX_HD_VENDOR_ID, APTX_HD_CODEC_ID)),
-			test_a2dp_aptx_hd },
-#endif
-#if ENABLE_FASTSTREAM
-		{ a2dp_codec_to_string(A2DP_CODEC_VENDOR_ID(FASTSTREAM_VENDOR_ID, FASTSTREAM_CODEC_ID)),
-			test_a2dp_faststream_music },
-		{ a2dp_codec_to_string(A2DP_CODEC_VENDOR_ID(FASTSTREAM_VENDOR_ID, FASTSTREAM_CODEC_ID)),
-			test_a2dp_faststream_voice },
-#endif
-#if ENABLE_LC3PLUS
-		{ a2dp_codec_to_string(A2DP_CODEC_VENDOR_ID(LC3PLUS_VENDOR_ID, LC3PLUS_CODEC_ID)),
-			test_a2dp_lc3plus },
-#endif
-#if ENABLE_LDAC_IO_TEST
-		{ a2dp_codec_to_string(A2DP_CODEC_VENDOR_ID(LDAC_VENDOR_ID, LDAC_CODEC_ID)), test_a2dp_ldac },
-#endif
-#if ENABLE_LHDC
-		{ a2dp_codec_to_string(A2DP_CODEC_VENDOR_ID(LHDC_V3_VENDOR_ID, LHDC_V3_CODEC_ID)),
-			test_a2dp_lhdc_v3 },
-#endif
-#if ENABLE_OPUS
-		{ a2dp_codec_to_string(A2DP_CODEC_VENDOR_ID(OPUS_VENDOR_ID, OPUS_CODEC_ID)), test_a2dp_opus },
-#endif
-#if ENABLE_ASHA
-		{ asha_codec_to_string(ASHA_CODEC_G722), test_asha_g722 },
-#endif
-		{ hfp_codec_to_string(HFP_CODEC_CVSD), test_sco_cvsd },
-#if ENABLE_MSBC
-		{ hfp_codec_to_string(HFP_CODEC_MSBC), test_sco_msbc },
-#endif
-#if ENABLE_LC3_SWB
-		{ hfp_codec_to_string(HFP_CODEC_LC3_SWB), test_sco_lc3_swb },
-#endif
-	};
 
 	int opt;
 	const char * opts = "ha:dl";
@@ -1640,16 +1563,7 @@ int main(int argc, char * argv[]) {
 			return 1;
 		}
 
-	uint32_t enabled_codecs = A2DP_CODEC_UNDEFINED;
-
-	if (optind != argc)
-		enabled_codecs = 0;
-
-	for (; optind < argc; optind++)
-		for (size_t i = 0; i < ARRAYSIZE(codecs); i++)
-			if (strcasecmp(argv[optind], codecs[i].name) == 0)
-				enabled_codecs |= 1 << i;
-
+	const char * codec = NULL;
 	if (input_bt_file != NULL) {
 
 		size_t input_bt_a2dp_configuration_size = sizeof(input_bt_a2dp_configuration);
@@ -1661,7 +1575,6 @@ int main(int argc, char * argv[]) {
 			return EXIT_FAILURE;
 		}
 
-		const char * codec = "";
 		switch (input_bt_profile_mask) {
 		case BA_TRANSPORT_PROFILE_MASK_A2DP:
 			codec = a2dp_codec_to_string(input_bt_codec_id);
@@ -1682,19 +1595,22 @@ int main(int argc, char * argv[]) {
 			break;
 		}
 
-		enabled_codecs = 0;
-		for (size_t i = 0; i < ARRAYSIZE(codecs); i++)
-			if (codec != NULL && strcmp(codec, codecs[i].name) == 0)
-				enabled_codecs |= 1 << i;
+	}
 
-		/* If we do not have a test case for the codec, dump the data here. */
-		if (enabled_codecs == 0) {
-			ssize_t len;
-			char buffer[4096];
-			while ((len = ba_dumper_read(input_bt_f, buffer, sizeof(buffer))) != -1)
-				hexdump("BT data", buffer, len);
-		}
+	g_autofree char * tags = NULL;
+	if (codec != NULL)
+		tags = g_strdup(codec);
+	else if (optind < argc)
+		tags = g_strjoinv(" ", &argv[optind]);
 
+	if (tags != NULL)
+		/* Normalize to lower case since tags are case sensitive. */
+		for (char * p = tags; *p != '\0'; p++)
+			*p = tolower(*p);
+
+	if (tags != NULL && setenv("CK_INCLUDE_TAGS", tags, 1) == -1) {
+		fprintf(stderr, "Couldn't set CK_INCLUDE_TAGS: %s\n", strerror(errno));
+		return EXIT_FAILURE;
 	}
 
 	ba_config_init();
@@ -1706,27 +1622,78 @@ int main(int argc, char * argv[]) {
 	device2 = ba_device_new(adapter, &addr2);
 
 	Suite * s = suite_create(__FILE__);
-	TCase * tc = tcase_create(__FILE__);
 	g_autoptr(SRunner) sr = srunner_create(s);
 
-	suite_add_tcase(s, tc);
+	suite_add_test(s, test_a2dp_sbc, "a2dp sbc", t_setup);
+	suite_add_test(s, test_a2dp_sbc_invalid_config, "a2dp sbc extra", t_setup);
+	suite_add_test(s, test_a2dp_sbc_pcm_drain, "a2dp sbc extra", t_setup);
+	suite_add_test(s, test_a2dp_sbc_pcm_drain_and_close, "a2dp sbc extra", t_setup);
+	suite_add_test(s, test_a2dp_sbc_pcm_drop, "a2dp sbc extra", t_setup);
 
-	tcase_set_timeout(tc, aging_duration + 10);
-	if (input_bt_file != NULL || input_pcm_file != NULL)
-		tcase_set_timeout(tc, aging_duration + 3600);
+#if ENABLE_MP3LAME
+	suite_add_test(s, test_a2dp_mp3, "a2dp mp3", t_setup);
+#endif
 
-	for (size_t i = 0; i < ARRAYSIZE(codecs); i++)
-		if (enabled_codecs & (1 << i)) {
-			tcase_add_test(tc, codecs[i].tf);
-			/* A single codec might have multiple test cases. In all cases, the
-			 * first test case is the positive test which should be run when we
-			 * have an input BT dump file. */
-			if (input_bt_file != NULL)
-				break;
-		}
+#if ENABLE_AAC
+	suite_add_test(s, test_a2dp_aac, "a2dp aac", t_setup);
+	suite_add_test(s, test_a2dp_aac_configuration_select, "a2dp aac extra", t_setup);
+#endif
 
-	srunner_run_all(sr, CK_ENV);
+#if ENABLE_APTX_IO_TEST
+	suite_add_test(s, test_a2dp_aptx, "a2dp aptx", t_setup);
+#endif
+
+#if ENABLE_APTX_HD_IO_TEST
+	suite_add_test(s, test_a2dp_aptx_hd, "a2dp aptx-hd", t_setup);
+#endif
+
+#if ENABLE_FASTSTREAM
+	suite_add_test(s, test_a2dp_faststream_music, "a2dp faststream", t_setup);
+	suite_add_test(s, test_a2dp_faststream_voice, "a2dp faststream extra", t_setup);
+#endif
+
+#if ENABLE_LC3PLUS
+	suite_add_test(s, test_a2dp_lc3plus, "a2dp lc3plus", t_setup);
+#endif
+
+#if ENABLE_LDAC_IO_TEST
+	suite_add_test(s, test_a2dp_ldac, "a2dp ldac", t_setup);
+#endif
+
+#if ENABLE_LHDC
+	suite_add_test(s, test_a2dp_lhdc_v3, "a2dp lhdc lhdc-v3", t_setup);
+#endif
+
+#if ENABLE_OPUS
+	suite_add_test(s, test_a2dp_opus, "a2dp opus", t_setup);
+#endif
+
+#if ENABLE_ASHA
+	suite_add_test(s, test_asha_g722, "asha g722", t_setup);
+#endif
+
+	suite_add_test(s, test_sco_cvsd, "sco cvsd", t_setup);
+
+#if ENABLE_MSBC
+	suite_add_test(s, test_sco_msbc, "sco msbc", t_setup);
+#endif
+
+#if ENABLE_LC3_SWB
+	suite_add_test(s, test_sco_lc3_swb, "sco lc3-swb", t_setup);
+#endif
+
+	const char * exclude = input_bt_file != NULL ? "extra" : NULL;
+	srunner_run_tagged(sr, NULL, NULL, NULL, exclude, CK_ENV);
 	int nf = srunner_ntests_failed(sr);
+
+	/* If no test was selected by the tag filter based on the codec from
+	 * the input BT dump file, dump the data here. */
+	if (input_bt_file != NULL && srunner_ntests_run(sr) == 0) {
+		ssize_t len;
+		char buffer[4096];
+		while ((len = ba_dumper_read(input_bt_f, buffer, sizeof(buffer))) != -1)
+			hexdump("BT data", buffer, len);
+	}
 
 	ba_device_unref(device1);
 	ba_device_unref(device2);

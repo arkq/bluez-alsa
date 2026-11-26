@@ -29,7 +29,6 @@ CK_START_TEST(test_ble_midi_decode_init) {
 	ck_assert_uint_lt(timespec2ms(&bmd.ts), 5);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_ble_midi_decode_single) {
 
@@ -47,7 +46,6 @@ CK_START_TEST(test_ble_midi_decode_single) {
 	ck_assert_mem_eq(bmd.buffer, midi, sizeof(midi));
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_ble_midi_decode_multiple) {
 
@@ -74,7 +72,6 @@ CK_START_TEST(test_ble_midi_decode_multiple) {
 	ck_assert_mem_eq(bmd.buffer, midi2, sizeof(midi2));
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_ble_midi_decode_invalid_header) {
 
@@ -86,7 +83,6 @@ CK_START_TEST(test_ble_midi_decode_invalid_header) {
 	ck_assert_int_eq(ble_midi_decode(&bmd, data, sizeof(data)), -1);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_ble_midi_decode_invalid_status) {
 
@@ -98,7 +94,6 @@ CK_START_TEST(test_ble_midi_decode_invalid_status) {
 	ck_assert_int_eq(ble_midi_decode(&bmd, data, sizeof(data)), -1);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_ble_midi_decode_invalid_interleaved_real_time) {
 
@@ -110,7 +105,6 @@ CK_START_TEST(test_ble_midi_decode_invalid_interleaved_real_time) {
 	ck_assert_int_eq(ble_midi_decode(&bmd, data, sizeof(data)), -1);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_ble_midi_decode_single_joined) {
 
@@ -134,7 +128,6 @@ CK_START_TEST(test_ble_midi_decode_single_joined) {
 	ble_midi_decode_free(&bmd);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_ble_midi_decode_single_real_time) {
 
@@ -152,7 +145,6 @@ CK_START_TEST(test_ble_midi_decode_single_real_time) {
 	ble_midi_decode_free(&bmd);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_ble_midi_decode_multiple_real_time) {
 
@@ -179,7 +171,6 @@ CK_START_TEST(test_ble_midi_decode_multiple_real_time) {
 	ble_midi_decode_free(&bmd);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_ble_midi_decode_single_system_exclusive) {
 
@@ -199,7 +190,6 @@ CK_START_TEST(test_ble_midi_decode_single_system_exclusive) {
 	ble_midi_decode_free(&bmd);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_ble_midi_decode_multiple_system_exclusive) {
 
@@ -221,7 +211,6 @@ CK_START_TEST(test_ble_midi_decode_multiple_system_exclusive) {
 	ble_midi_decode_free(&bmd);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_ble_midi_decode_multiple_system_exclusive_2) {
 
@@ -243,7 +232,6 @@ CK_START_TEST(test_ble_midi_decode_multiple_system_exclusive_2) {
 	ble_midi_decode_free(&bmd);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_ble_midi_decode_multiple_system_exclusive_3) {
 
@@ -270,7 +258,6 @@ CK_START_TEST(test_ble_midi_decode_multiple_system_exclusive_3) {
 	ble_midi_decode_free(&bmd);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_ble_midi_decode_invalid_system_exclusive) {
 
@@ -284,7 +271,6 @@ CK_START_TEST(test_ble_midi_decode_invalid_system_exclusive) {
 	ble_midi_decode_free(&bmd);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_ble_midi_decode_single_running_status) {
 
@@ -318,7 +304,6 @@ CK_START_TEST(test_ble_midi_decode_single_running_status) {
 	ble_midi_decode_free(&bmd);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_ble_midi_decode_single_running_status_with_real_time) {
 
@@ -352,7 +337,6 @@ CK_START_TEST(test_ble_midi_decode_single_running_status_with_real_time) {
 	ble_midi_decode_free(&bmd);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_ble_midi_decode_single_running_status_with_common) {
 
@@ -386,7 +370,6 @@ CK_START_TEST(test_ble_midi_decode_single_running_status_with_common) {
 	ble_midi_decode_free(&bmd);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_ble_midi_decode_single_timestamp_overflow) {
 
@@ -414,7 +397,6 @@ CK_START_TEST(test_ble_midi_decode_single_timestamp_overflow) {
 	ble_midi_decode_free(&bmd);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_ble_midi_decode_multiple_running_status) {
 
@@ -449,7 +431,6 @@ CK_START_TEST(test_ble_midi_decode_multiple_running_status) {
 	ble_midi_decode_free(&bmd);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_ble_midi_encode_no_mtu) {
 
@@ -464,7 +445,6 @@ CK_START_TEST(test_ble_midi_encode_no_mtu) {
 	ble_midi_encode_free(&bme);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_ble_midi_encode_single) {
 
@@ -485,7 +465,6 @@ CK_START_TEST(test_ble_midi_encode_single) {
 	ble_midi_encode_free(&bme);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_ble_midi_encode_multiple) {
 
@@ -520,7 +499,6 @@ CK_START_TEST(test_ble_midi_encode_multiple) {
 	ble_midi_encode_free(&bme);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_ble_midi_encode_multiple_too_long) {
 
@@ -541,7 +519,6 @@ CK_START_TEST(test_ble_midi_encode_multiple_too_long) {
 	ble_midi_encode_free(&bme);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_ble_midi_encode_system_exclusive) {
 
@@ -574,43 +551,39 @@ CK_START_TEST(test_ble_midi_encode_system_exclusive) {
 	ble_midi_encode_free(&bme);
 
 }
-CK_END_TEST
 
 int main(void) {
 
 	Suite * s = suite_create(__FILE__);
-	TCase * tc = tcase_create(__FILE__);
 	g_autoptr(SRunner) sr = srunner_create(s);
 
-	suite_add_tcase(s, tc);
+	suite_add_test(s, test_ble_midi_decode_init, NULL, NULL);
+	suite_add_test(s, test_ble_midi_decode_single, NULL, NULL);
+	suite_add_test(s, test_ble_midi_decode_multiple, NULL, NULL);
+	suite_add_test(s, test_ble_midi_decode_invalid_header, NULL, NULL);
+	suite_add_test(s, test_ble_midi_decode_invalid_status, NULL, NULL);
+	suite_add_test(s, test_ble_midi_decode_invalid_interleaved_real_time, NULL, NULL);
+	suite_add_test(s, test_ble_midi_decode_single_joined, NULL, NULL);
+	suite_add_test(s, test_ble_midi_decode_single_real_time, NULL, NULL);
+	suite_add_test(s, test_ble_midi_decode_multiple_real_time, NULL, NULL);
+	suite_add_test(s, test_ble_midi_decode_single_system_exclusive, NULL, NULL);
+	suite_add_test(s, test_ble_midi_decode_multiple_system_exclusive, NULL, NULL);
+	suite_add_test(s, test_ble_midi_decode_multiple_system_exclusive_2, NULL, NULL);
+	suite_add_test(s, test_ble_midi_decode_multiple_system_exclusive_3, NULL, NULL);
+	suite_add_test(s, test_ble_midi_decode_invalid_system_exclusive, NULL, NULL);
+	suite_add_test(s, test_ble_midi_decode_single_running_status, NULL, NULL);
+	suite_add_test(s, test_ble_midi_decode_single_running_status_with_real_time, NULL, NULL);
+	suite_add_test(s, test_ble_midi_decode_single_running_status_with_common, NULL, NULL);
+	suite_add_test(s, test_ble_midi_decode_single_timestamp_overflow, NULL, NULL);
+	suite_add_test(s, test_ble_midi_decode_multiple_running_status, NULL, NULL);
 
-	tcase_add_test(tc, test_ble_midi_decode_init);
-	tcase_add_test(tc, test_ble_midi_decode_single);
-	tcase_add_test(tc, test_ble_midi_decode_multiple);
-	tcase_add_test(tc, test_ble_midi_decode_invalid_header);
-	tcase_add_test(tc, test_ble_midi_decode_invalid_status);
-	tcase_add_test(tc, test_ble_midi_decode_invalid_interleaved_real_time);
-	tcase_add_test(tc, test_ble_midi_decode_single_joined);
-	tcase_add_test(tc, test_ble_midi_decode_single_real_time);
-	tcase_add_test(tc, test_ble_midi_decode_multiple_real_time);
-	tcase_add_test(tc, test_ble_midi_decode_single_system_exclusive);
-	tcase_add_test(tc, test_ble_midi_decode_multiple_system_exclusive);
-	tcase_add_test(tc, test_ble_midi_decode_multiple_system_exclusive_2);
-	tcase_add_test(tc, test_ble_midi_decode_multiple_system_exclusive_3);
-	tcase_add_test(tc, test_ble_midi_decode_invalid_system_exclusive);
-	tcase_add_test(tc, test_ble_midi_decode_single_running_status);
-	tcase_add_test(tc, test_ble_midi_decode_single_running_status_with_real_time);
-	tcase_add_test(tc, test_ble_midi_decode_single_running_status_with_common);
-	tcase_add_test(tc, test_ble_midi_decode_single_timestamp_overflow);
-	tcase_add_test(tc, test_ble_midi_decode_multiple_running_status);
+	suite_add_test(s, test_ble_midi_encode_no_mtu, NULL, NULL);
+	suite_add_test(s, test_ble_midi_encode_single, NULL, NULL);
+	suite_add_test(s, test_ble_midi_encode_multiple, NULL, NULL);
+	suite_add_test(s, test_ble_midi_encode_multiple_too_long, NULL, NULL);
+	suite_add_test(s, test_ble_midi_encode_system_exclusive, NULL, NULL);
 
-	tcase_add_test(tc, test_ble_midi_encode_no_mtu);
-	tcase_add_test(tc, test_ble_midi_encode_single);
-	tcase_add_test(tc, test_ble_midi_encode_multiple);
-	tcase_add_test(tc, test_ble_midi_encode_multiple_too_long);
-	tcase_add_test(tc, test_ble_midi_encode_system_exclusive);
-
-	srunner_run_all(sr, CK_ENV);
+	srunner_run_tagged(sr, NULL, NULL, NULL, NULL, CK_ENV);
 	int nf = srunner_ntests_failed(sr);
 
 	return nf == 0 ? 0 : 1;

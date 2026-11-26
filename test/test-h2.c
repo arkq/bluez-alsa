@@ -27,7 +27,6 @@ CK_START_TEST(test_h2_header_pack) {
 	ck_assert_uint_eq(h2_header_pack(3), h2_3);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_h2_header_unpack) {
 
@@ -42,7 +41,6 @@ CK_START_TEST(test_h2_header_unpack) {
 	ck_assert_uint_eq(h2_header_unpack(h2_3), 3);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_h2_header_find) {
 
@@ -86,21 +84,17 @@ CK_START_TEST(test_h2_header_find) {
 	ck_assert_int_eq(len, 1);
 
 }
-CK_END_TEST
 
 int main(void) {
 
 	Suite * s = suite_create(__FILE__);
-	TCase * tc = tcase_create(__FILE__);
 	g_autoptr(SRunner) sr = srunner_create(s);
 
-	suite_add_tcase(s, tc);
+	suite_add_test(s, test_h2_header_pack, NULL, NULL);
+	suite_add_test(s, test_h2_header_unpack, NULL, NULL);
+	suite_add_test(s, test_h2_header_find, NULL, NULL);
 
-	tcase_add_test(tc, test_h2_header_pack);
-	tcase_add_test(tc, test_h2_header_unpack);
-	tcase_add_test(tc, test_h2_header_find);
-
-	srunner_run_all(sr, CK_ENV);
+	srunner_run_tagged(sr, NULL, NULL, NULL, NULL, CK_ENV);
 	int nf = srunner_ntests_failed(sr);
 
 	return nf == 0 ? 0 : 1;

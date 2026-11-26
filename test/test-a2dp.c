@@ -36,7 +36,6 @@ CK_START_TEST(test_a2dp_codec_from_string) {
 	                  A2DP_CODEC_VENDOR_ID(APTX_VENDOR_ID, APTX_CODEC_ID));
 	ck_assert_uint_eq(a2dp_codec_from_string("unknown"), A2DP_CODEC_UNDEFINED);
 }
-CK_END_TEST
 
 CK_START_TEST(test_a2dp_codec_to_string) {
 	ck_assert_str_eq(a2dp_codec_to_string(A2DP_CODEC_SBC), "SBC");
@@ -44,24 +43,20 @@ CK_START_TEST(test_a2dp_codec_to_string) {
 	ck_assert_str_eq(a2dp_codec_to_string(vendor_codec_id), "aptX");
 	ck_assert_ptr_null(a2dp_codec_to_string(A2DP_CODEC_UNDEFINED));
 }
-CK_END_TEST
 
 CK_START_TEST(test_a2dp_codec_canonical_name) {
 	ck_assert_str_eq(a2dp_codec_canonical_name("apt-x"), "aptX");
 	ck_assert_str_eq(a2dp_codec_canonical_name("Foo-Bar"), "Foo-Bar");
 }
-CK_END_TEST
 
 CK_START_TEST(test_a2dp_type) {
 	ck_assert_int_eq(A2DP_SOURCE, !A2DP_SINK);
 	ck_assert_int_eq(!A2DP_SOURCE, A2DP_SINK);
 }
-CK_END_TEST
 
 CK_START_TEST(test_a2dp_seps_init) {
 	a2dp_seps_init();
 }
-CK_END_TEST
 
 CK_START_TEST(test_a2dp_sep_ptr_cmp) {
 
@@ -94,13 +89,11 @@ CK_START_TEST(test_a2dp_sep_ptr_cmp) {
 	ck_assert_ptr_eq(codecs[6], &c7);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_a2dp_sep_lookup) {
 	ck_assert_ptr_eq(a2dp_sep_lookup(A2DP_SOURCE, A2DP_CODEC_SBC), &a2dp_sbc_source);
 	ck_assert_ptr_null(a2dp_sep_lookup(A2DP_SOURCE, A2DP_CODEC_UNDEFINED));
 }
-CK_END_TEST
 
 CK_START_TEST(test_a2dp_get_vendor_codec_id) {
 
@@ -113,7 +106,6 @@ CK_START_TEST(test_a2dp_get_vendor_codec_id) {
 	                 A2DP_CODEC_VENDOR_ID(APTX_VENDOR_ID, APTX_CODEC_ID));
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_a2dp_check_configuration) {
 
@@ -182,7 +174,6 @@ CK_START_TEST(test_a2dp_check_configuration) {
 #endif
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_a2dp_caps) {
 
@@ -236,7 +227,6 @@ CK_START_TEST(test_a2dp_caps) {
 	}
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_a2dp_caps_intersect) {
 
@@ -282,7 +272,6 @@ CK_START_TEST(test_a2dp_caps_intersect) {
 #endif
 
 }
-CK_END_TEST
 
 static error_code_t a2dp_bit_mapping_foreach_continue(
 		G_GNUC_UNUSED struct a2dp_bit_mapping mapping,
@@ -308,7 +297,6 @@ CK_START_TEST(test_a2dp_caps_foreach) {
 	                 ERROR_CODE_NOT_FOUND);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_a2dp_caps_foreach_get_best) {
 
@@ -358,7 +346,6 @@ CK_START_TEST(test_a2dp_caps_foreach_get_best) {
 #endif
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_a2dp_caps_foreach_get_best_force_mono) {
 
@@ -384,7 +371,6 @@ CK_START_TEST(test_a2dp_caps_foreach_get_best_force_mono) {
 	ck_assert_uint_eq(channel_mode, SBC_CHANNEL_MODE_STEREO);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_a2dp_caps_foreach_get_best_force_44100) {
 
@@ -410,7 +396,6 @@ CK_START_TEST(test_a2dp_caps_foreach_get_best_force_44100) {
 	ck_assert_uint_eq(sampling_freq, SBC_SAMPLING_FREQ_48000);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_a2dp_caps_select_channels_and_sampling) {
 
@@ -426,7 +411,6 @@ CK_START_TEST(test_a2dp_caps_select_channels_and_sampling) {
 	ck_assert_uint_eq(caps_sbc.sampling_freq, SBC_SAMPLING_FREQ_16000);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_a2dp_select_configuration) {
 
@@ -507,7 +491,6 @@ CK_START_TEST(test_a2dp_select_configuration) {
 #endif
 
 }
-CK_END_TEST
 
 #if ENABLE_MP3LAME
 CK_START_TEST(test_a2dp_mpeg1_mp3_get_max_bitrate) {
@@ -515,43 +498,39 @@ CK_START_TEST(test_a2dp_mpeg1_mp3_get_max_bitrate) {
 	ck_assert_int_eq(a2dp_mpeg1_mp3_get_max_bitrate(0x0080), 96);
 	ck_assert_int_eq(a2dp_mpeg1_mp3_get_max_bitrate(0x0000), -1);
 }
-CK_END_TEST
 #endif
 
 int main(void) {
 
 	Suite * s = suite_create(__FILE__);
-	TCase * tc = tcase_create(__FILE__);
 	g_autoptr(SRunner) sr = srunner_create(s);
 
-	suite_add_tcase(s, tc);
+	suite_add_test(s, test_a2dp_codec_from_string, NULL, NULL);
+	suite_add_test(s, test_a2dp_codec_to_string, NULL, NULL);
+	suite_add_test(s, test_a2dp_codec_canonical_name, NULL, NULL);
 
-	tcase_add_test(tc, test_a2dp_codec_from_string);
-	tcase_add_test(tc, test_a2dp_codec_to_string);
-	tcase_add_test(tc, test_a2dp_codec_canonical_name);
+	suite_add_test(s, test_a2dp_type, NULL, NULL);
+	suite_add_test(s, test_a2dp_seps_init, NULL, NULL);
+	suite_add_test(s, test_a2dp_sep_ptr_cmp, NULL, NULL);
+	suite_add_test(s, test_a2dp_sep_lookup, NULL, NULL);
+	suite_add_test(s, test_a2dp_get_vendor_codec_id, NULL, NULL);
 
-	tcase_add_test(tc, test_a2dp_type);
-	tcase_add_test(tc, test_a2dp_seps_init);
-	tcase_add_test(tc, test_a2dp_sep_ptr_cmp);
-	tcase_add_test(tc, test_a2dp_sep_lookup);
-	tcase_add_test(tc, test_a2dp_get_vendor_codec_id);
+	suite_add_test(s, test_a2dp_caps, NULL, NULL);
+	suite_add_test(s, test_a2dp_caps_intersect, NULL, NULL);
+	suite_add_test(s, test_a2dp_caps_foreach, NULL, NULL);
+	suite_add_test(s, test_a2dp_caps_foreach_get_best, NULL, NULL);
+	suite_add_test(s, test_a2dp_caps_foreach_get_best_force_mono, NULL, NULL);
+	suite_add_test(s, test_a2dp_caps_foreach_get_best_force_44100, NULL, NULL);
+	suite_add_test(s, test_a2dp_caps_select_channels_and_sampling, NULL, NULL);
 
-	tcase_add_test(tc, test_a2dp_caps);
-	tcase_add_test(tc, test_a2dp_caps_intersect);
-	tcase_add_test(tc, test_a2dp_caps_foreach);
-	tcase_add_test(tc, test_a2dp_caps_foreach_get_best);
-	tcase_add_test(tc, test_a2dp_caps_foreach_get_best_force_mono);
-	tcase_add_test(tc, test_a2dp_caps_foreach_get_best_force_44100);
-	tcase_add_test(tc, test_a2dp_caps_select_channels_and_sampling);
-
-	tcase_add_test(tc, test_a2dp_check_configuration);
-	tcase_add_test(tc, test_a2dp_select_configuration);
+	suite_add_test(s, test_a2dp_check_configuration, NULL, NULL);
+	suite_add_test(s, test_a2dp_select_configuration, NULL, NULL);
 
 #if ENABLE_MP3LAME
-	tcase_add_test(tc, test_a2dp_mpeg1_mp3_get_max_bitrate);
+	suite_add_test(s, test_a2dp_mpeg1_mp3_get_max_bitrate, NULL, NULL);
 #endif
 
-	srunner_run_all(sr, CK_ENV);
+	srunner_run_tagged(sr, NULL, NULL, NULL, NULL, CK_ENV);
 	int nf = srunner_ntests_failed(sr);
 
 	return nf == 0 ? 0 : 1;

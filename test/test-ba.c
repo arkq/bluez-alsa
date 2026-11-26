@@ -98,7 +98,6 @@ CK_START_TEST(test_ba_adapter) {
 	ck_assert_ptr_null(ba_adapter_lookup(5));
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_ba_device) {
 
@@ -123,7 +122,6 @@ CK_START_TEST(test_ba_device) {
 	ck_assert_ptr_null(ba_adapter_lookup(0));
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_ba_transport) {
 
@@ -153,7 +151,6 @@ CK_START_TEST(test_ba_transport) {
 	ck_assert_ptr_null(ba_adapter_lookup(0));
 
 }
-CK_END_TEST
 
 #if ENABLE_MIDI
 CK_START_TEST(test_ba_transport_midi) {
@@ -179,7 +176,6 @@ CK_START_TEST(test_ba_transport_midi) {
 	ck_assert_ptr_null(ba_adapter_lookup(0));
 
 }
-CK_END_TEST
 #endif
 
 CK_START_TEST(test_ba_transport_sco_one_only) {
@@ -207,7 +203,6 @@ CK_START_TEST(test_ba_transport_sco_one_only) {
 	ck_assert_ptr_null(ba_adapter_lookup(0));
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_ba_transport_sco_default_codec) {
 
@@ -252,7 +247,6 @@ CK_START_TEST(test_ba_transport_sco_default_codec) {
 	ck_assert_ptr_null(ba_adapter_lookup(0));
 
 }
-CK_END_TEST
 
 void * sco_enc_thread(struct ba_transport_pcm * t_pcm);
 
@@ -294,7 +288,6 @@ CK_START_TEST(test_ba_transport_threads_sync_termination) {
 	ck_assert_ptr_null(ba_adapter_lookup(0));
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_ba_transport_pcm_format) {
 
@@ -314,7 +307,6 @@ CK_START_TEST(test_ba_transport_pcm_format) {
 	ck_assert_int_eq(BA_TRANSPORT_PCM_FORMAT_ENDIAN(format_s32_4le), 0);
 
 }
-CK_END_TEST
 
 static error_code_t sep_transport_init(struct ba_transport * t) {
 	(void)t;
@@ -372,7 +364,6 @@ CK_START_TEST(test_ba_transport_pcm_volume) {
 	ck_assert_ptr_null(ba_adapter_lookup(0));
 
 }
-CK_END_TEST
 
 static int test_cascade_free_transport_unref(struct ba_transport * t) {
 	return ba_transport_unref(t), 0;
@@ -401,7 +392,6 @@ CK_START_TEST(test_cascade_free) {
 	ck_assert_ptr_null(ba_adapter_lookup(0));
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_storage) {
 
@@ -482,7 +472,6 @@ CK_START_TEST(test_storage) {
 	ck_assert_str_eq(buffer, storage_data_new);
 
 }
-CK_END_TEST
 
 int main(void) {
 
@@ -498,26 +487,23 @@ int main(void) {
 #endif
 
 	Suite * s = suite_create(__FILE__);
-	TCase * tc = tcase_create(__FILE__);
 	g_autoptr(SRunner) sr = srunner_create(s);
 
-	suite_add_tcase(s, tc);
-
-	tcase_add_test(tc, test_ba_adapter);
-	tcase_add_test(tc, test_ba_device);
-	tcase_add_test(tc, test_ba_transport);
+	suite_add_test(s, test_ba_adapter, NULL, NULL);
+	suite_add_test(s, test_ba_device, NULL, NULL);
+	suite_add_test(s, test_ba_transport, NULL, NULL);
 #if ENABLE_MIDI
-	tcase_add_test(tc, test_ba_transport_midi);
+	suite_add_test(s, test_ba_transport_midi, NULL, NULL);
 #endif
-	tcase_add_test(tc, test_ba_transport_sco_one_only);
-	tcase_add_test(tc, test_ba_transport_sco_default_codec);
-	tcase_add_test(tc, test_ba_transport_threads_sync_termination);
-	tcase_add_test(tc, test_ba_transport_pcm_format);
-	tcase_add_test(tc, test_ba_transport_pcm_volume);
-	tcase_add_test(tc, test_cascade_free);
-	tcase_add_test(tc, test_storage);
+	suite_add_test(s, test_ba_transport_sco_one_only, NULL, NULL);
+	suite_add_test(s, test_ba_transport_sco_default_codec, NULL, NULL);
+	suite_add_test(s, test_ba_transport_threads_sync_termination, NULL, NULL);
+	suite_add_test(s, test_ba_transport_pcm_format, NULL, NULL);
+	suite_add_test(s, test_ba_transport_pcm_volume, NULL, NULL);
+	suite_add_test(s, test_cascade_free, NULL, NULL);
+	suite_add_test(s, test_storage, NULL, NULL);
 
-	srunner_run_all(sr, CK_ENV);
+	srunner_run_tagged(sr, NULL, NULL, NULL, NULL, CK_ENV);
 	int nf = srunner_ntests_failed(sr);
 
 	return nf == 0 ? 0 : 1;

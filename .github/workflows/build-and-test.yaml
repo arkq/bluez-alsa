@@ -14,6 +14,9 @@ env:
   BLUEALSA_LOG_LEVEL: debug
   SANITIZE_MEMORY_LIBS: ${{ github.workspace }}/sanitize-memory-libs
   SANITIZE_THREAD_LIBS: ${{ github.workspace }}/sanitize-thread-libs
+  SANITIZE_VER_DBUS: 1.16.6
+  SANITIZE_VER_GCC: 15.2.0
+  SANITIZE_VER_GLIB: 2.88.0
 
 jobs:
 
@@ -66,7 +69,7 @@ jobs:
     - uses: actions/cache@v6
       id: cache
       with:
-        key: ${{ runner.os }}-${{ runner.arch }}-sanitize-env
+        key: ${{ runner.os }}-${{ runner.arch }}-sanitize-env-dbus-${{ env.SANITIZE_VER_DBUS }}-gcc-${{ env.SANITIZE_VER_GCC }}-glib-${{ env.SANITIZE_VER_GLIB }}
         path: |
           ${{ env.SANITIZE_MEMORY_LIBS }}
           ${{ env.SANITIZE_THREAD_LIBS }}
@@ -80,7 +83,7 @@ jobs:
     - name: Compile Patched GCC Thread Sanitizer Library
       if: steps.cache.outputs.cache-hit != 'true'
       run: |
-        git clone --depth=1 --branch=releases/gcc-15.2.0 https://github.com/gcc-mirror/gcc.git
+        git clone --depth=1 --branch=releases/gcc-${{ env.SANITIZE_VER_GCC }} https://github.com/gcc-mirror/gcc.git
         # GCC (and Clang) skips interception in case when the call is made while the
         # thread is waiting on a blocking system call. In most cases this is a case
         # when the call is made from a signal handler. However, BlueALSA uses thread
@@ -97,21 +100,23 @@ jobs:
     - name: Compile dbus-1
       if: steps.cache.outputs.cache-hit != 'true'
       run: |
-        git clone --depth=1 --branch=dbus-1.16.2 https://gitlab.freedesktop.org/dbus/dbus.git
+        git clone --depth=1 --branch=dbus-${{ env.SANITIZE_VER_DBUS }} https://gitlab.freedesktop.org/dbus/dbus.git
         # Build dbus-1 with preserved frame pointers
         CFLAGS="-g -O2 -fno-omit-frame-pointer" \
           cmake -S dbus -B dbus/build-memory -DCMAKE_INSTALL_PREFIX=/usr -DDBUS_BUILD_TESTS=OFF -DDBUS_ENABLE_STATS=ON
         cmake --build dbus/build-memory
         mv dbus/build-memory/lib/libdbus-1.so* ${{ env.SANITIZE_MEMORY_LIBS }}
+        mv dbus/build-memory/bin/dbus-daemon ${{ env.SANITIZE_MEMORY_LIBS }}
         # Build dbus-1 with thread sanitizer
         CFLAGS="-g -O2 -fno-omit-frame-pointer -fsanitize=thread" \
           cmake -S dbus -B dbus/build-thread -DCMAKE_INSTALL_PREFIX=/usr -DDBUS_BUILD_TESTS=OFF -DDBUS_ENABLE_STATS=ON
         cmake --build dbus/build-thread
         mv dbus/build-thread/lib/libdbus-1.so* ${{ env.SANITIZE_THREAD_LIBS }}
+        mv dbus/build-thread/bin/dbus-daemon ${{ env.SANITIZE_THREAD_LIBS }}
     - name: Compile glib-2.0
       if: steps.cache.outputs.cache-hit != 'true'
       run: |
-        git clone --depth=1 --branch=2.88.0 https://github.com/GNOME/glib.git
+        git clone --depth=1 --branch=${{ env.SANITIZE_VER_GLIB }} https://github.com/GNOME/glib.git
         # Build glib with preserved frame pointers
         CFLAGS="-g -O2 -fno-omit-frame-pointer" \
           meson setup glib/build-memory glib -Dtests=false
@@ -170,7 +175,7 @@ jobs:
         make check CFLAGS="-g -O2 $SANITIZERS -fno-omit-frame-pointer -fno-sanitize-recover=all" TESTS=
     - uses: actions/cache/restore@v6
       with:
-        key: ${{ runner.os }}-${{ runner.arch }}-sanitize-env
+        key: ${{ runner.os }}-${{ runner.arch }}-sanitize-env-dbus-${{ env.SANITIZE_VER_DBUS }}-gcc-${{ env.SANITIZE_VER_GCC }}-glib-${{ env.SANITIZE_VER_GLIB }}
         path: |
           ${{ env.SANITIZE_MEMORY_LIBS }}
           ${{ env.SANITIZE_THREAD_LIBS }}
@@ -184,9 +189,11 @@ jobs:
       run: |
         case "${{ matrix.sanitize }}" in
           *address*)
+            export G_TEST_DBUS_DAEMON="${{ env.SANITIZE_MEMORY_LIBS }}/dbus-daemon"
             export LD_LIBRARY_PATH="${{ env.SANITIZE_MEMORY_LIBS }}:$LD_LIBRARY_PATH"
             export LD_PRELOAD_SANITIZER="libasan.so.8" ;;
           *thread*)
+            export G_TEST_DBUS_DAEMON="${{ env.SANITIZE_THREAD_LIBS }}/dbus-daemon"
             export LD_LIBRARY_PATH="${{ env.SANITIZE_THREAD_LIBS }}:$LD_LIBRARY_PATH"
             export LD_PRELOAD_SANITIZER="libtsan.so.2" ;;
         esac

@@ -97,7 +97,7 @@ CK_START_TEST(test_bt_gatt_application) {
 	bluetooth_gatt_application_set_connection(app, tc_dbus_connection);
 	/* Verify that the object manager is created properly. */
 	ck_assert_ptr_nonnull(bluetooth_gatt_application_get_object_manager_server(app));
-} CK_END_TEST
+}
 
 static void register_finish(
 		GObject * source, GAsyncResult * result, void * userdata) {
@@ -131,7 +131,6 @@ CK_START_TEST(test_bt_gatt_application_register) {
 	ba_adapter_unref(adapter);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_bt_gatt_characteristic_callbacks) {
 
@@ -168,7 +167,6 @@ CK_START_TEST(test_bt_gatt_characteristic_callbacks) {
 	ba_adapter_unref(adapter);
 
 }
-CK_END_TEST
 
 static void tc_setup(void) {
 	g_printerr("\n");
@@ -185,22 +183,22 @@ static void tc_teardown(void) {
 	mock_service_free(g_steal_pointer(&bluez));
 }
 
-int main(void) {
-
-	Suite * s = suite_create(__FILE__);
-	TCase * tc = tcase_create(__FILE__);
-	SRunner * sr = srunner_create(s);
-
-	suite_add_tcase(s, tc);
+static void t_setup(TCase * tc) {
 	tcase_add_checked_fixture(tc, tc_setup_dbus, tc_teardown_dbus);
 	tcase_add_checked_fixture(tc, tc_setup_g_main_loop, tc_teardown_g_main_loop);
 	tcase_add_checked_fixture(tc, tc_setup, tc_teardown);
+}
 
-	tcase_add_test(tc, test_bt_gatt_application);
-	tcase_add_test(tc, test_bt_gatt_application_register);
-	tcase_add_test(tc, test_bt_gatt_characteristic_callbacks);
+int main(void) {
 
-	srunner_run_all(sr, CK_ENV);
+	Suite * s = suite_create(__FILE__);
+	SRunner * sr = srunner_create(s);
+
+	suite_add_test(s, test_bt_gatt_application, NULL, t_setup);
+	suite_add_test(s, test_bt_gatt_application_register, NULL, t_setup);
+	suite_add_test(s, test_bt_gatt_characteristic_callbacks, NULL, t_setup);
+
+	srunner_run_tagged(sr, NULL, NULL, NULL, NULL, CK_ENV);
 	int nf = srunner_ntests_failed(sr);
 
 	return nf == 0 ? 0 : 1;

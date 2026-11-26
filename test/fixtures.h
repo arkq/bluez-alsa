@@ -14,19 +14,32 @@
 #include <gio/gio.h>
 #include <glib.h>
 
-#include "shared/defs.h"
 #include "shared/spawn.h"
 
 G_DEFINE_AUTOPTR_CLEANUP_FUNC(SRunner, srunner_free)
 
 /**
  * Wrapper for START_TEST() macro with additional print with test name. */
-#define CK_START_TEST(name) START_TEST(name) { \
-		fprintf(stderr, "\nTEST: " __FILE__ ":" STRINGIZE(__LINE__) ": " STRINGIZE(name) "\n");
+#define CK_START_TEST(name) \
+	static inline void name ## _body(int _i G_GNUC_UNUSED); \
+	START_TEST(name) { \
+		fprintf(stderr, "\nTEST: %s:%d: %s\n", __FILE__, __LINE__, tcase_name()); \
+		name ## _body(_i); \
+	} END_TEST \
+	static inline void name ## _body(int _i G_GNUC_UNUSED)
 
 /**
- * Wrapper for END_TEST macro. */
-#define CK_END_TEST } END_TEST
+ * Create a new test case and add a test to it. */
+static inline void suite_add_test(Suite * s, const TTest * test, const char * tags,
+		void (*setup)(TCase *)) {
+	TCase * tc = tcase_create(test->name);
+	if (tags != NULL)
+		tcase_set_tags(tc, tags);
+	if (setup != NULL)
+		setup(tc);
+	tcase_add_test(tc, test);
+	suite_add_tcase(s, tc);
+}
 
 /**
  * Preload a shared library and re-execute the current process. */

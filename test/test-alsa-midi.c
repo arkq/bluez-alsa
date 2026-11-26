@@ -93,7 +93,6 @@ CK_START_TEST(test_port) {
 	ck_assert_int_eq(test_seq_close(&sp_ba_mock, seq), 0);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_sequencer) {
 
@@ -153,7 +152,16 @@ CK_START_TEST(test_sequencer) {
 	ck_assert_int_eq(test_seq_close(&sp_ba_mock, seq), 0);
 
 }
-CK_END_TEST
+
+static void t_setup(TCase * tc) {
+	/* snd_seq_event_input() blocks until the event timestamp is reached,
+	 * according to the system clock. The ble_midi_decode() function limits
+	 * the time drift from system clock to 500 ms. So in the worst case,
+	 * with 9 events to process, a total of 4500 ms will pass just blocked
+	 * in calls to snd_seq_event_input(). Added to the total of 2100 ms in
+	 * usleep() calls, this gives a worst-case test time of 6600 ms. */
+	tcase_set_timeout(tc, 8);
+}
 
 int main(int argc, char * argv[]) {
 	(void)argc;
@@ -170,23 +178,12 @@ int main(int argc, char * argv[]) {
 	         "%s/mock/bluealsad-mock", dirname(argv_0));
 
 	Suite * s = suite_create(__FILE__);
-	TCase * tc = tcase_create(__FILE__);
 	g_autoptr(SRunner) sr = srunner_create(s);
 
-	suite_add_tcase(s, tc);
+	suite_add_test(s, test_port, NULL, t_setup);
+	suite_add_test(s, test_sequencer, NULL, t_setup);
 
-	/* snd_seq_event_input() blocks until the event timestamp is reached,
-	 * according to the system clock. The ble_midi_decode() function limits
-	 * the time drift from system clock to 500 ms. So in the worst case,
-	 * with 9 events to process, a total of 4500 ms will pass just blocked
-	 * in calls to snd_seq_event_input(). Added to the total of 2100 ms in
-	 * usleep() calls, this gives a worst-case test time of 6600 ms. */
-	tcase_set_timeout(tc, 8);
-
-	tcase_add_test(tc, test_port);
-	tcase_add_test(tc, test_sequencer);
-
-	srunner_run_all(sr, CK_ENV);
+	srunner_run_tagged(sr, NULL, NULL, NULL, NULL, CK_ENV);
 	int nf = srunner_ntests_failed(sr);
 
 	return nf == 0 ? 0 : 1;

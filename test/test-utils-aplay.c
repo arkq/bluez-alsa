@@ -64,7 +64,6 @@ CK_START_TEST(test_help) {
 	spawn_close(&sp_ba_aplay, NULL);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_configuration) {
 
@@ -111,7 +110,6 @@ CK_START_TEST(test_configuration) {
 	spawn_close(&sp_ba_mock, NULL);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_list_devices) {
 
@@ -137,7 +135,6 @@ CK_START_TEST(test_list_devices) {
 	spawn_close(&sp_ba_mock, NULL);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_list_pcms) {
 
@@ -163,7 +160,6 @@ CK_START_TEST(test_list_pcms) {
 	spawn_close(&sp_ba_mock, NULL);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_play_all) {
 
@@ -193,7 +189,6 @@ CK_START_TEST(test_play_all) {
 	spawn_close(&sp_ba_mock, NULL);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_play_single_audio) {
 
@@ -243,7 +238,6 @@ CK_START_TEST(test_play_single_audio) {
 	spawn_close(&sp_ba_mock, NULL);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_play_mixer_setup) {
 
@@ -278,7 +272,6 @@ CK_START_TEST(test_play_mixer_setup) {
 	spawn_close(&sp_ba_mock, NULL);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_play_dbus_signals) {
 
@@ -331,7 +324,6 @@ CK_START_TEST(test_play_dbus_signals) {
 	spawn_close(&sp_ba_mock, NULL);
 
 }
-CK_END_TEST
 
 #if WITH_LIBSAMPLERATE
 CK_START_TEST(test_play_resampler) {
@@ -365,7 +357,6 @@ CK_START_TEST(test_play_resampler) {
 	spawn_close(&sp_ba_mock, NULL);
 
 }
-CK_END_TEST
 #endif
 
 int main(int argc, char * argv[]) {
@@ -380,24 +371,21 @@ int main(int argc, char * argv[]) {
 	         "%s/../utils/aplay/bluealsa-aplay", argv_0_dir);
 
 	Suite * s = suite_create(__FILE__);
-	TCase * tc = tcase_create(__FILE__);
 	g_autoptr(SRunner) sr = srunner_create(s);
 
-	suite_add_tcase(s, tc);
-
-	tcase_add_test(tc, test_help);
-	tcase_add_test(tc, test_configuration);
-	tcase_add_test(tc, test_list_devices);
-	tcase_add_test(tc, test_list_pcms);
-	tcase_add_test(tc, test_play_all);
-	tcase_add_test(tc, test_play_single_audio);
-	tcase_add_test(tc, test_play_mixer_setup);
-	tcase_add_test(tc, test_play_dbus_signals);
+	suite_add_test(s, test_help, NULL, NULL);
+	suite_add_test(s, test_configuration, NULL, NULL);
+	suite_add_test(s, test_list_devices, NULL, NULL);
+	suite_add_test(s, test_list_pcms, NULL, NULL);
+	suite_add_test(s, test_play_all, NULL, NULL);
+	suite_add_test(s, test_play_single_audio, NULL, NULL);
+	suite_add_test(s, test_play_mixer_setup, NULL, NULL);
+	suite_add_test(s, test_play_dbus_signals, NULL, NULL);
 #if WITH_LIBSAMPLERATE
-	tcase_add_test(tc, test_play_resampler);
+	suite_add_test(s, test_play_resampler, NULL, NULL);
 #endif
 
-	srunner_run_all(sr, CK_ENV);
+	srunner_run_tagged(sr, NULL, NULL, NULL, NULL, CK_ENV);
 	int nf = srunner_ntests_failed(sr);
 
 	return nf == 0 ? 0 : 1;

@@ -53,7 +53,6 @@ CK_START_TEST(test_sbc_a2dp_get_bitpool) {
 	ck_assert_int_eq(sbc_a2dp_get_bitpool(&conf, SBC_QUALITY_HIGH), 53);
 
 }
-CK_END_TEST
 
 #if ENABLE_FASTSTREAM
 CK_START_TEST(test_sbc_init_a2dp_faststream) {
@@ -88,30 +87,25 @@ CK_START_TEST(test_sbc_init_a2dp_faststream) {
 	sbc_finish(&sbc);
 
 }
-CK_END_TEST
 #endif
 
 CK_START_TEST(test_sbc_stderr) {
 	ck_assert_str_eq(sbc_strerror(0), "Success");
 	ck_assert_str_eq(sbc_strerror(-2), "Invalid sync-word");
 }
-CK_END_TEST
 
 int main(void) {
 
 	Suite * s = suite_create(__FILE__);
-	TCase * tc = tcase_create(__FILE__);
 	SRunner * sr = srunner_create(s);
 
-	suite_add_tcase(s, tc);
-
-	tcase_add_test(tc, test_sbc_a2dp_get_bitpool);
+	suite_add_test(s, test_sbc_a2dp_get_bitpool, NULL, NULL);
 #if ENABLE_FASTSTREAM
-	tcase_add_test(tc, test_sbc_init_a2dp_faststream);
+	suite_add_test(s, test_sbc_init_a2dp_faststream, NULL, NULL);
 #endif
-	tcase_add_test(tc, test_sbc_stderr);
+	suite_add_test(s, test_sbc_stderr, NULL, NULL);
 
-	srunner_run_all(sr, CK_ENV);
+	srunner_run_tagged(sr, NULL, NULL, NULL, NULL, CK_ENV);
 	int nf = srunner_ntests_failed(sr);
 
 	return nf == 0 ? 0 : 1;

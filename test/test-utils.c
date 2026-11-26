@@ -38,7 +38,6 @@ CK_START_TEST(test_g_dbus_bluez_object_path_to_hci_dev_id) {
 	ck_assert_int_eq(g_dbus_bluez_object_path_to_hci_dev_id("/org/bluez/hci5"), 5);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_g_dbus_bluez_object_path_to_bdaddr) {
 
@@ -59,7 +58,6 @@ CK_START_TEST(test_g_dbus_bluez_object_path_to_bdaddr) {
 	                                                      &addr));
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_g_variant_sanitize_object_path) {
 
@@ -70,7 +68,6 @@ CK_START_TEST(test_g_variant_sanitize_object_path) {
 	ck_assert_str_eq(g_variant_sanitize_object_path(path2), "/a___/invalid_path");
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_g_variant_validate_value) {
 
@@ -80,7 +77,6 @@ CK_START_TEST(test_g_variant_validate_value) {
 	ck_assert_uint_eq(g_variant_validate_value(value, G_VARIANT_TYPE_STRING, "Name"), true);
 
 }
-CK_END_TEST
 
 #if DEBUG
 CK_START_TEST(test_batostr_) {
@@ -92,7 +88,6 @@ CK_START_TEST(test_batostr_) {
 	ck_assert_str_eq(batostr_(&ba), tmp);
 
 }
-CK_END_TEST
 #endif
 
 CK_START_TEST(test_error_code_strerror) {
@@ -102,7 +97,6 @@ CK_START_TEST(test_error_code_strerror) {
 	ck_assert_str_eq(error_code_strerror(ERROR(ERROR_DOMAIN_APP, 0xFFFF)), "Unknown error");
 	ck_assert_str_eq(error_code_strerror(ERROR(0xF, 0xFF)), "Unknown error");
 }
-CK_END_TEST
 
 CK_START_TEST(test_nv_lookup_entry) {
 
@@ -116,7 +110,6 @@ CK_START_TEST(test_nv_lookup_entry) {
 	ck_assert_ptr_eq(nv_lookup_entry(entries, "name2"), &entries[1]);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_nv_name_from_int) {
 
@@ -130,7 +123,6 @@ CK_START_TEST(test_nv_name_from_int) {
 	ck_assert_str_eq(nv_name_from_int(entries, -42), "name2");
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_nv_name_from_uint) {
 
@@ -144,7 +136,6 @@ CK_START_TEST(test_nv_name_from_uint) {
 	ck_assert_str_eq(nv_name_from_uint(entries, 0xFFEEDDCC), "name2");
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_nv_join_names) {
 
@@ -164,7 +155,6 @@ CK_START_TEST(test_nv_join_names) {
 	free(tmp);
 
 }
-CK_END_TEST
 
 struct test_rc {
 	rc_t rc;
@@ -197,7 +187,6 @@ CK_START_TEST(test_rc_callback) {
 	ck_assert_int_eq(rc.freed, true);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_is_timespec_zero) {
 
@@ -208,7 +197,6 @@ CK_START_TEST(test_is_timespec_zero) {
 	ck_assert_int_eq(is_timespec_zero(&ts_1), 0);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_difftimespec) {
 
@@ -269,7 +257,6 @@ CK_START_TEST(test_difftimespec) {
 	ck_assert_int_eq(ts.tv_nsec, 0);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_ffb) {
 
@@ -329,7 +316,6 @@ CK_START_TEST(test_ffb) {
 	ck_assert_ptr_null(ffb_16.data);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_ffb_static) {
 
@@ -344,7 +330,6 @@ CK_START_TEST(test_ffb_static) {
 	ck_assert_uint_eq(ffb.size, 4);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_ffb_resize) {
 
@@ -370,7 +355,6 @@ CK_START_TEST(test_ffb_resize) {
 	ffb_free(&ffb);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_bin2hex) {
 
@@ -381,7 +365,6 @@ CK_START_TEST(test_bin2hex) {
 	ck_assert_str_eq(hex, "deadbeef00ff");
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_hex2bin) {
 
@@ -396,50 +379,46 @@ CK_START_TEST(test_hex2bin) {
 	ck_assert_int_eq(errno, EINVAL);
 
 }
-CK_END_TEST
 
 int main(void) {
 
 	Suite * s = suite_create(__FILE__);
-	TCase * tc = tcase_create(__FILE__);
 	g_autoptr(SRunner) sr = srunner_create(s);
 
-	suite_add_tcase(s, tc);
-
 	/* error.c */
-	tcase_add_test(tc, test_error_code_strerror);
+	suite_add_test(s, test_error_code_strerror, NULL, NULL);
 
 	/* shared/ffb.c */
-	tcase_add_test(tc, test_ffb);
-	tcase_add_test(tc, test_ffb_static);
-	tcase_add_test(tc, test_ffb_resize);
+	suite_add_test(s, test_ffb, NULL, NULL);
+	suite_add_test(s, test_ffb_static, NULL, NULL);
+	suite_add_test(s, test_ffb_resize, NULL, NULL);
 
 	/* shared/hex.c */
-	tcase_add_test(tc, test_bin2hex);
-	tcase_add_test(tc, test_hex2bin);
+	suite_add_test(s, test_bin2hex, NULL, NULL);
+	suite_add_test(s, test_hex2bin, NULL, NULL);
 
 	/* shared/nv.c */
-	tcase_add_test(tc, test_nv_lookup_entry);
-	tcase_add_test(tc, test_nv_name_from_int);
-	tcase_add_test(tc, test_nv_name_from_uint);
-	tcase_add_test(tc, test_nv_join_names);
+	suite_add_test(s, test_nv_lookup_entry, NULL, NULL);
+	suite_add_test(s, test_nv_name_from_int, NULL, NULL);
+	suite_add_test(s, test_nv_name_from_uint, NULL, NULL);
+	suite_add_test(s, test_nv_join_names, NULL, NULL);
 
 	/* shared/rc.c */
-	tcase_add_test(tc, test_rc_callback);
+	suite_add_test(s, test_rc_callback, NULL, NULL);
 
 	/* shared/rt.c */
-	tcase_add_test(tc, test_is_timespec_zero);
-	tcase_add_test(tc, test_difftimespec);
+	suite_add_test(s, test_is_timespec_zero, NULL, NULL);
+	suite_add_test(s, test_difftimespec, NULL, NULL);
 
-	tcase_add_test(tc, test_g_dbus_bluez_object_path_to_hci_dev_id);
-	tcase_add_test(tc, test_g_dbus_bluez_object_path_to_bdaddr);
-	tcase_add_test(tc, test_g_variant_sanitize_object_path);
-	tcase_add_test(tc, test_g_variant_validate_value);
+	suite_add_test(s, test_g_dbus_bluez_object_path_to_hci_dev_id, NULL, NULL);
+	suite_add_test(s, test_g_dbus_bluez_object_path_to_bdaddr, NULL, NULL);
+	suite_add_test(s, test_g_variant_sanitize_object_path, NULL, NULL);
+	suite_add_test(s, test_g_variant_validate_value, NULL, NULL);
 #if DEBUG
-	tcase_add_test(tc, test_batostr_);
+	suite_add_test(s, test_batostr_, NULL, NULL);
 #endif
 
-	srunner_run_all(sr, CK_ENV);
+	srunner_run_tagged(sr, NULL, NULL, NULL, NULL, CK_ENV);
 	int nf = srunner_ntests_failed(sr);
 
 	return nf == 0 ? 0 : 1;

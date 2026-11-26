@@ -143,7 +143,6 @@ CK_START_TEST(test_dbus_dispatch_method_call) {
 	ck_assert_uint_eq(server->called_method_ping, true);
 
 }
-CK_END_TEST
 
 static void dbus_signal_handler(G_GNUC_UNUSED GDBusConnection * conn,
 		G_GNUC_UNUSED const char * sender, const char * path, const char * interface,
@@ -176,7 +175,6 @@ CK_START_TEST(test_g_dbus_connection_emit_properties_changed) {
 	g_async_queue_pop(queue);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_g_dbus_get_unique_name_sync) {
 
@@ -191,7 +189,6 @@ CK_START_TEST(test_g_dbus_get_unique_name_sync) {
 	ck_assert_ptr_nonnull((name = g_dbus_get_unique_name_sync(tc_dbus_connection, "org.example")));
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_g_dbus_get_managed_objects_sync) {
 
@@ -210,7 +207,6 @@ CK_START_TEST(test_g_dbus_get_managed_objects_sync) {
 	ck_assert_ptr_nonnull(objects);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_g_dbus_get_properties_sync) {
 
@@ -230,7 +226,6 @@ CK_START_TEST(test_g_dbus_get_properties_sync) {
 	ck_assert_ptr_nonnull(props);
 
 }
-CK_END_TEST
 
 typedef struct {
 	GVariant * property;
@@ -283,7 +278,6 @@ CK_START_TEST(test_g_dbus_get_property) {
 	ck_assert_uint_eq(server->called_get_property, true);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_g_dbus_set_property_sync) {
 
@@ -305,27 +299,26 @@ CK_START_TEST(test_g_dbus_set_property_sync) {
 	ck_assert_uint_eq(server->called_set_property, true);
 
 }
-CK_END_TEST
+
+static void t_setup(TCase * tc) {
+	tcase_add_checked_fixture(tc, tc_setup_dbus, tc_teardown_dbus);
+	tcase_add_checked_fixture(tc, tc_setup_g_main_loop, tc_teardown_g_main_loop);
+}
 
 int main(void) {
 
 	Suite * s = suite_create(__FILE__);
-	TCase * tc = tcase_create(__FILE__);
 	g_autoptr(SRunner) sr = srunner_create(s);
 
-	suite_add_tcase(s, tc);
-	tcase_add_checked_fixture(tc, tc_setup_dbus, tc_teardown_dbus);
-	tcase_add_checked_fixture(tc, tc_setup_g_main_loop, tc_teardown_g_main_loop);
+	suite_add_test(s, test_dbus_dispatch_method_call, NULL, t_setup);
+	suite_add_test(s, test_g_dbus_connection_emit_properties_changed, NULL, t_setup);
+	suite_add_test(s, test_g_dbus_get_unique_name_sync, NULL, t_setup);
+	suite_add_test(s, test_g_dbus_get_managed_objects_sync, NULL, t_setup);
+	suite_add_test(s, test_g_dbus_get_properties_sync, NULL, t_setup);
+	suite_add_test(s, test_g_dbus_get_property, NULL, t_setup);
+	suite_add_test(s, test_g_dbus_set_property_sync, NULL, t_setup);
 
-	tcase_add_test(tc, test_dbus_dispatch_method_call);
-	tcase_add_test(tc, test_g_dbus_connection_emit_properties_changed);
-	tcase_add_test(tc, test_g_dbus_get_unique_name_sync);
-	tcase_add_test(tc, test_g_dbus_get_managed_objects_sync);
-	tcase_add_test(tc, test_g_dbus_get_properties_sync);
-	tcase_add_test(tc, test_g_dbus_get_property);
-	tcase_add_test(tc, test_g_dbus_set_property_sync);
-
-	srunner_run_all(sr, CK_ENV);
+	srunner_run_tagged(sr, NULL, NULL, NULL, NULL, CK_ENV);
 	int nf = srunner_ntests_failed(sr);
 
 	return nf == 0 ? 0 : 1;

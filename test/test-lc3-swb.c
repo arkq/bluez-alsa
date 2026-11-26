@@ -33,7 +33,6 @@ CK_START_TEST(test_lc3_swb_init) {
 	ck_assert_int_eq(ffb_len_out(&lc3_swb.pcm), 0);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_lc3_swb_encode_decode) {
 
@@ -90,7 +89,6 @@ CK_START_TEST(test_lc3_swb_encode_decode) {
 	ck_assert_int_eq(pcm_tail - pcm, 8 * LC3_SWB_CODESAMPLES);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_lc3_swb_decode_plc) {
 
@@ -165,21 +163,17 @@ CK_START_TEST(test_lc3_swb_decode_plc) {
 	ck_assert_int_eq(samples, (18 - 4) * LC3_SWB_CODESAMPLES);
 
 }
-CK_END_TEST
 
 int main(void) {
 
 	Suite * s = suite_create(__FILE__);
-	TCase * tc = tcase_create(__FILE__);
 	g_autoptr(SRunner) sr = srunner_create(s);
 
-	suite_add_tcase(s, tc);
+	suite_add_test(s, test_lc3_swb_init, NULL, NULL);
+	suite_add_test(s, test_lc3_swb_encode_decode, NULL, NULL);
+	suite_add_test(s, test_lc3_swb_decode_plc, NULL, NULL);
 
-	tcase_add_test(tc, test_lc3_swb_init);
-	tcase_add_test(tc, test_lc3_swb_encode_decode);
-	tcase_add_test(tc, test_lc3_swb_decode_plc);
-
-	srunner_run_all(sr, CK_ENV);
+	srunner_run_tagged(sr, NULL, NULL, NULL, NULL, CK_ENV);
 	int nf = srunner_ntests_failed(sr);
 
 	return nf == 0 ? 0 : 1;

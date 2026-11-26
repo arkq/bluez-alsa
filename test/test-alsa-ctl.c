@@ -99,7 +99,6 @@ CK_START_TEST(test_controls) {
 	ck_assert_int_eq(test_pcm_close(&sp_ba_mock, ctl), 0);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_controls_battery) {
 
@@ -141,7 +140,6 @@ CK_START_TEST(test_controls_battery) {
 	ck_assert_int_eq(test_pcm_close(&sp_ba_mock, ctl), 0);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_controls_extended) {
 
@@ -222,7 +220,6 @@ CK_START_TEST(test_controls_extended) {
 	ck_assert_int_eq(test_pcm_close(&sp_ba_mock, ctl), 0);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_bidirectional_a2dp) {
 #if ENABLE_FASTSTREAM
@@ -265,7 +262,6 @@ CK_START_TEST(test_bidirectional_a2dp) {
 
 #endif
 }
-CK_END_TEST
 
 CK_START_TEST(test_device_name_duplicates) {
 
@@ -302,7 +298,6 @@ CK_START_TEST(test_device_name_duplicates) {
 	ck_assert_int_eq(test_pcm_close(&sp_ba_mock, ctl), 0);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_mute_and_volume) {
 
@@ -344,7 +339,6 @@ CK_START_TEST(test_mute_and_volume) {
 	ck_assert_int_eq(test_pcm_close(&sp_ba_mock, ctl), 0);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_volume_db_range) {
 
@@ -366,7 +360,6 @@ CK_START_TEST(test_volume_db_range) {
 	ck_assert_int_eq(test_pcm_close(&sp_ba_mock, ctl), 0);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_single_device) {
 
@@ -404,7 +397,6 @@ CK_START_TEST(test_single_device) {
 	ck_assert_int_eq(test_pcm_close(&sp_ba_mock, ctl), 0);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_single_device_not_connected) {
 
@@ -420,7 +412,6 @@ CK_START_TEST(test_single_device_not_connected) {
 	ck_assert_int_eq(test_pcm_close(&sp_ba_mock, ctl), 0);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_single_device_no_such_device) {
 
@@ -437,7 +428,6 @@ CK_START_TEST(test_single_device_no_such_device) {
 	ck_assert_int_eq(test_pcm_close(&sp_ba_mock, ctl), 0);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_single_device_non_dynamic) {
 
@@ -502,7 +492,6 @@ CK_START_TEST(test_single_device_non_dynamic) {
 	ck_assert_int_eq(test_pcm_close(&sp_ba_mock, ctl), 0);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_notifications) {
 
@@ -572,7 +561,6 @@ CK_START_TEST(test_notifications) {
 	ck_assert_int_eq(test_pcm_close(&sp_ba_mock, ctl), 0);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_alsa_high_level_control_interface) {
 
@@ -591,7 +579,12 @@ CK_START_TEST(test_alsa_high_level_control_interface) {
 	ck_assert_int_eq(test_pcm_close(&sp_ba_mock, NULL), 0);
 
 }
-CK_END_TEST
+
+static void t_setup(TCase * tc) {
+	/* Boost timeout since the single_device_non_dynamic test takes more than
+	 * 3.5 seconds and from time to time can exceed default 4 seconds. */
+	tcase_set_timeout(tc, 6);
+}
 
 int main(int argc, char * argv[]) {
 	preload(argc, argv, ".libs/libalsaloader.so");
@@ -601,30 +594,23 @@ int main(int argc, char * argv[]) {
 	         "%s/mock/bluealsad-mock", dirname(argv_0));
 
 	Suite * s = suite_create(__FILE__);
-	TCase * tc = tcase_create(__FILE__);
 	g_autoptr(SRunner) sr = srunner_create(s);
 
-	suite_add_tcase(s, tc);
+	suite_add_test(s, test_controls, NULL, t_setup);
+	suite_add_test(s, test_controls_battery, NULL, t_setup);
+	suite_add_test(s, test_controls_extended, NULL, t_setup);
+	suite_add_test(s, test_bidirectional_a2dp, NULL, t_setup);
+	suite_add_test(s, test_device_name_duplicates, NULL, t_setup);
+	suite_add_test(s, test_mute_and_volume, NULL, t_setup);
+	suite_add_test(s, test_volume_db_range, NULL, t_setup);
+	suite_add_test(s, test_single_device, NULL, t_setup);
+	suite_add_test(s, test_single_device_not_connected, NULL, t_setup);
+	suite_add_test(s, test_single_device_no_such_device, NULL, t_setup);
+	suite_add_test(s, test_single_device_non_dynamic, NULL, t_setup);
+	suite_add_test(s, test_notifications, NULL, t_setup);
+	suite_add_test(s, test_alsa_high_level_control_interface, NULL, t_setup);
 
-	/* Boost timeout since the single_device_non_dynamic test takes more than
-	 * 3.5 seconds and from time to time can exceed default 4 seconds. */
-	tcase_set_timeout(tc, 6);
-
-	tcase_add_test(tc, test_controls);
-	tcase_add_test(tc, test_controls_battery);
-	tcase_add_test(tc, test_controls_extended);
-	tcase_add_test(tc, test_bidirectional_a2dp);
-	tcase_add_test(tc, test_device_name_duplicates);
-	tcase_add_test(tc, test_mute_and_volume);
-	tcase_add_test(tc, test_volume_db_range);
-	tcase_add_test(tc, test_single_device);
-	tcase_add_test(tc, test_single_device_not_connected);
-	tcase_add_test(tc, test_single_device_no_such_device);
-	tcase_add_test(tc, test_single_device_non_dynamic);
-	tcase_add_test(tc, test_notifications);
-	tcase_add_test(tc, test_alsa_high_level_control_interface);
-
-	srunner_run_all(sr, CK_ENV);
+	srunner_run_tagged(sr, NULL, NULL, NULL, NULL, CK_ENV);
 	int nf = srunner_ntests_failed(sr);
 
 	return nf == 0 ? 0 : 1;

@@ -38,7 +38,6 @@ CK_START_TEST(test_rtp_a2dp_init) {
 	ck_assert_int_eq(payload[0], 13);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_rtp_a2dp_get_payload) {
 
@@ -74,7 +73,6 @@ CK_START_TEST(test_rtp_a2dp_get_payload) {
 	ck_assert_int_eq(errno, EMSGSIZE);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_rtp_state_new_frame) {
 
@@ -92,7 +90,6 @@ CK_START_TEST(test_rtp_state_new_frame) {
 	}
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_rtp_state_sync_stream) {
 
@@ -177,7 +174,6 @@ CK_START_TEST(test_rtp_state_sync_stream) {
 	}
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_rtp_state_update) {
 
@@ -190,24 +186,20 @@ CK_START_TEST(test_rtp_state_update) {
 	ck_assert_int_eq(rtp.ts_pcm_frames, 10 * 16);
 
 }
-CK_END_TEST
 
 int main(void) {
 
 	Suite * s = suite_create(__FILE__);
-	TCase * tc = tcase_create(__FILE__);
 	g_autoptr(SRunner) sr = srunner_create(s);
 
-	suite_add_tcase(s, tc);
+	suite_add_test(s, test_rtp_a2dp_init, NULL, NULL);
+	suite_add_test(s, test_rtp_a2dp_get_payload, NULL, NULL);
 
-	tcase_add_test(tc, test_rtp_a2dp_init);
-	tcase_add_test(tc, test_rtp_a2dp_get_payload);
+	suite_add_test(s, test_rtp_state_new_frame, NULL, NULL);
+	suite_add_test(s, test_rtp_state_sync_stream, NULL, NULL);
+	suite_add_test(s, test_rtp_state_update, NULL, NULL);
 
-	tcase_add_test(tc, test_rtp_state_new_frame);
-	tcase_add_test(tc, test_rtp_state_sync_stream);
-	tcase_add_test(tc, test_rtp_state_update);
-
-	srunner_run_all(sr, CK_ENV);
+	srunner_run_tagged(sr, NULL, NULL, NULL, NULL, CK_ENV);
 	int nf = srunner_ntests_failed(sr);
 
 	return nf == 0 ? 0 : 1;

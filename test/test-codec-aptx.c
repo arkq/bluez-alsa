@@ -45,7 +45,6 @@ CK_START_TEST(test_codec_aptx_encode) {
 	aptxenc_destroy(handle);
 
 }
-CK_END_TEST
 #endif
 
 #if ENABLE_APTX && HAVE_APTX_DECODE
@@ -75,7 +74,6 @@ CK_START_TEST(test_codec_aptx_decode) {
 	aptxdec_destroy(handle);
 
 }
-CK_END_TEST
 #endif
 
 #if ENABLE_APTX_HD
@@ -106,7 +104,6 @@ CK_START_TEST(test_codec_aptx_hd_encode) {
 	aptxhdenc_destroy(handle);
 
 }
-CK_END_TEST
 #endif
 
 #if ENABLE_APTX_HD && HAVE_APTX_HD_DECODE
@@ -136,31 +133,27 @@ CK_START_TEST(test_codec_aptx_hd_decode) {
 	aptxhddec_destroy(handle);
 
 }
-CK_END_TEST
 #endif
 
 int main(void) {
 
 	Suite * s = suite_create(__FILE__);
-	TCase * tc = tcase_create(__FILE__);
 	SRunner * sr = srunner_create(s);
 
-	suite_add_tcase(s, tc);
-
 #if ENABLE_APTX
-	tcase_add_test(tc, test_codec_aptx_encode);
+	suite_add_test(s, test_codec_aptx_encode, NULL, NULL);
 #endif
 #if ENABLE_APTX && HAVE_APTX_DECODE
-	tcase_add_test(tc, test_codec_aptx_decode);
+	suite_add_test(s, test_codec_aptx_decode, NULL, NULL);
 #endif
 #if ENABLE_APTX_HD
-	tcase_add_test(tc, test_codec_aptx_hd_encode);
+	suite_add_test(s, test_codec_aptx_hd_encode, NULL, NULL);
 #endif
 #if ENABLE_APTX_HD && HAVE_APTX_HD_DECODE
-	tcase_add_test(tc, test_codec_aptx_hd_decode);
+	suite_add_test(s, test_codec_aptx_hd_decode, NULL, NULL);
 #endif
 
-	srunner_run_all(sr, CK_ENV);
+	srunner_run_tagged(sr, NULL, NULL, NULL, NULL, CK_ENV);
 	int nf = srunner_ntests_failed(sr);
 
 	return nf == 0 ? 0 : 1;

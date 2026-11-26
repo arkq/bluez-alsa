@@ -63,7 +63,6 @@ CK_START_TEST(test_help) {
 	ck_assert_ptr_nonnull(strstr(output, "-h, --help"));
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_ba_service_not_running) {
 
@@ -73,7 +72,6 @@ CK_START_TEST(test_ba_service_not_running) {
 	                 EXIT_FAILURE);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_status) {
 
@@ -100,7 +98,6 @@ CK_START_TEST(test_status) {
 	spawn_close(&sp_ba_mock, NULL);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_list_services) {
 
@@ -123,7 +120,6 @@ CK_START_TEST(test_list_services) {
 	spawn_close(&sp_ba_mock, NULL);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_list_pcms) {
 
@@ -159,7 +155,6 @@ CK_START_TEST(test_list_pcms) {
 	spawn_close(&sp_ba_mock, NULL);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_info) {
 
@@ -197,7 +192,6 @@ CK_START_TEST(test_info) {
 	spawn_close(&sp_ba_mock, NULL);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_codec) {
 
@@ -253,7 +247,6 @@ CK_START_TEST(test_codec) {
 	spawn_close(&sp_ba_mock, NULL);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_client_delay) {
 
@@ -294,7 +287,6 @@ CK_START_TEST(test_client_delay) {
 	spawn_close(&sp_ba_mock, NULL);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_volume) {
 
@@ -368,7 +360,6 @@ CK_START_TEST(test_volume) {
 	spawn_close(&sp_ba_mock, NULL);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_monitor) {
 
@@ -430,7 +421,6 @@ CK_START_TEST(test_monitor) {
 	spawn_close(&sp_ba_mock, NULL);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_open) {
 
@@ -485,7 +475,6 @@ CK_START_TEST(test_open) {
 	spawn_close(&sp_ba_mock, NULL);
 
 }
-CK_END_TEST
 
 int main(int argc, char * argv[]) {
 	preload(argc, argv, ".libs/libalsaloader.so");
@@ -499,24 +488,21 @@ int main(int argc, char * argv[]) {
 	         "%s/../src/bluealsactl/bluealsactl", argv_0_dir);
 
 	Suite * s = suite_create(__FILE__);
-	TCase * tc = tcase_create(__FILE__);
 	g_autoptr(SRunner) sr = srunner_create(s);
 
-	suite_add_tcase(s, tc);
+	suite_add_test(s, test_help, NULL, NULL);
+	suite_add_test(s, test_ba_service_not_running, NULL, NULL);
+	suite_add_test(s, test_status, NULL, NULL);
+	suite_add_test(s, test_list_services, NULL, NULL);
+	suite_add_test(s, test_list_pcms, NULL, NULL);
+	suite_add_test(s, test_info, NULL, NULL);
+	suite_add_test(s, test_codec, NULL, NULL);
+	suite_add_test(s, test_client_delay, NULL, NULL);
+	suite_add_test(s, test_volume, NULL, NULL);
+	suite_add_test(s, test_monitor, NULL, NULL);
+	suite_add_test(s, test_open, NULL, NULL);
 
-	tcase_add_test(tc, test_help);
-	tcase_add_test(tc, test_ba_service_not_running);
-	tcase_add_test(tc, test_status);
-	tcase_add_test(tc, test_list_services);
-	tcase_add_test(tc, test_list_pcms);
-	tcase_add_test(tc, test_info);
-	tcase_add_test(tc, test_codec);
-	tcase_add_test(tc, test_client_delay);
-	tcase_add_test(tc, test_volume);
-	tcase_add_test(tc, test_monitor);
-	tcase_add_test(tc, test_open);
-
-	srunner_run_all(sr, CK_ENV);
+	srunner_run_tagged(sr, NULL, NULL, NULL, NULL, CK_ENV);
 	int nf = srunner_ntests_failed(sr);
 
 	return nf == 0 ? 0 : 1;

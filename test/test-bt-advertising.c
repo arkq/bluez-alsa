@@ -58,7 +58,6 @@ CK_START_TEST(test_bt_advertising) {
 	ba_adapter_unref(adapter);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_bt_advertising_service_data) {
 
@@ -97,7 +96,6 @@ CK_START_TEST(test_bt_advertising_service_data) {
 	ba_adapter_unref(adapter);
 
 }
-CK_END_TEST
 
 static void tc_setup(void) {
 
@@ -119,21 +117,21 @@ static void tc_teardown(void) {
 	g_object_unref(g_steal_pointer(&manager));
 }
 
-int main(void) {
-
-	Suite * s = suite_create(__FILE__);
-	TCase * tc = tcase_create(__FILE__);
-	SRunner * sr = srunner_create(s);
-
-	suite_add_tcase(s, tc);
+static void t_setup(TCase * tc) {
 	tcase_add_checked_fixture(tc, tc_setup_dbus, tc_teardown_dbus);
 	tcase_add_checked_fixture(tc, tc_setup_g_main_loop, tc_teardown_g_main_loop);
 	tcase_add_checked_fixture(tc, tc_setup, tc_teardown);
+}
 
-	tcase_add_test(tc, test_bt_advertising);
-	tcase_add_test(tc, test_bt_advertising_service_data);
+int main(void) {
 
-	srunner_run_all(sr, CK_ENV);
+	Suite * s = suite_create(__FILE__);
+	SRunner * sr = srunner_create(s);
+
+	suite_add_test(s, test_bt_advertising, NULL, t_setup);
+	suite_add_test(s, test_bt_advertising_service_data, NULL, t_setup);
+
+	srunner_run_tagged(sr, NULL, NULL, NULL, NULL, CK_ENV);
 	int nf = srunner_ntests_failed(sr);
 
 	return nf == 0 ? 0 : 1;

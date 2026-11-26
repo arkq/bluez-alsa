@@ -9,6 +9,7 @@
 #endif
 
 #include <assert.h>
+#include <ctype.h>
 #include <errno.h>
 #include <getopt.h>
 #include <libgen.h>
@@ -194,7 +195,6 @@ CK_START_TEST(dump_capture) {
 	ck_assert_int_eq(snd_output_close(output), 0);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_capture_start) {
 
@@ -250,7 +250,6 @@ CK_START_TEST(test_capture_start) {
 	ck_assert_int_eq(test_pcm_close(&sp_ba_mock, pcm), 0);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_capture_drain) {
 
@@ -272,7 +271,6 @@ CK_START_TEST(test_capture_drain) {
 	ck_assert_int_eq(test_pcm_close(&sp_ba_mock, pcm), 0);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_capture_pause) {
 
@@ -336,7 +334,6 @@ CK_START_TEST(test_capture_pause) {
 	ck_assert_int_eq(test_pcm_close(&sp_ba_mock, pcm), 0);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_capture_overrun) {
 
@@ -380,7 +377,6 @@ CK_START_TEST(test_capture_overrun) {
 	ck_assert_int_eq(test_pcm_close(&sp_ba_mock, pcm), 0);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_capture_poll) {
 
@@ -422,7 +418,6 @@ CK_START_TEST(test_capture_poll) {
 	ck_assert_int_eq(test_pcm_close(&sp_ba_mock, pcm), 0);
 
 }
-CK_END_TEST
 
 CK_START_TEST(dump_playback) {
 
@@ -455,7 +450,6 @@ CK_START_TEST(dump_playback) {
 	ck_assert_int_eq(snd_output_close(output), 0);
 
 }
-CK_END_TEST
 
 CK_START_TEST(ba_test_playback_hw_constraints) {
 
@@ -542,7 +536,6 @@ CK_START_TEST(ba_test_playback_hw_constraints) {
 	ck_assert_int_eq(test_pcm_close(&sp_ba_mock, pcm), 0);
 
 }
-CK_END_TEST
 
 CK_START_TEST(ba_test_playback_channel_maps) {
 
@@ -590,7 +583,6 @@ CK_START_TEST(ba_test_playback_channel_maps) {
 	ck_assert_int_eq(test_pcm_close(&sp_ba_mock, pcm), 0);
 
 }
-CK_END_TEST
 
 CK_START_TEST(ba_test_playback_no_codec_selected) {
 
@@ -616,7 +608,6 @@ CK_START_TEST(ba_test_playback_no_codec_selected) {
 	ck_assert_int_eq(test_pcm_close(&sp_ba_mock, pcm), 0);
 
 }
-CK_END_TEST
 
 CK_START_TEST(ba_test_playback_no_such_device) {
 
@@ -636,7 +627,6 @@ CK_START_TEST(ba_test_playback_no_such_device) {
 	ck_assert_int_eq(test_pcm_close(&sp_ba_mock, pcm), 0);
 
 }
-CK_END_TEST
 
 CK_START_TEST(ba_test_playback_extra_setup) {
 
@@ -680,7 +670,6 @@ CK_START_TEST(ba_test_playback_extra_setup) {
 	spawn_close(&sp_ba_mock, NULL);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_playback_hw_set_free) {
 
@@ -709,7 +698,6 @@ CK_START_TEST(test_playback_hw_set_free) {
 	ck_assert_int_eq(test_pcm_close(&sp_ba_mock, pcm), 0);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_playback_start) {
 
@@ -751,7 +739,6 @@ CK_START_TEST(test_playback_start) {
 	ck_assert_int_eq(test_pcm_close(&sp_ba_mock, pcm), 0);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_playback_drain) {
 
@@ -788,7 +775,6 @@ CK_START_TEST(test_playback_drain) {
 	ck_assert_int_eq(test_pcm_close(&sp_ba_mock, pcm), 0);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_playback_drain_not_started) {
 
@@ -821,7 +807,6 @@ CK_START_TEST(test_playback_drain_not_started) {
 	ck_assert_int_eq(test_pcm_close(&sp_ba_mock, pcm), 0);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_playback_drain_nonblock) {
 
@@ -875,7 +860,6 @@ CK_START_TEST(test_playback_drain_nonblock) {
 	ck_assert_int_eq(test_pcm_close(&sp_ba_mock, pcm), 0);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_playback_pause) {
 
@@ -940,7 +924,6 @@ CK_START_TEST(test_playback_pause) {
 	ck_assert_int_eq(test_pcm_close(&sp_ba_mock, pcm), 0);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_playback_reset) {
 
@@ -996,7 +979,6 @@ retry:
 	ck_assert_int_eq(test_pcm_close(&sp_ba_mock, pcm), 0);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_playback_underrun) {
 
@@ -1040,7 +1022,6 @@ CK_START_TEST(test_playback_underrun) {
 	ck_assert_int_eq(test_pcm_close(&sp_ba_mock, pcm), 0);
 
 }
-CK_END_TEST
 
 /**
  * Make reference test for device unplug.
@@ -1105,7 +1086,6 @@ CK_START_TEST(reference_playback_device_unplug) {
 	dumprv(snd_pcm_close(pcm));
 
 }
-CK_END_TEST
 
 CK_START_TEST(ba_test_playback_device_unplug) {
 
@@ -1157,7 +1137,6 @@ CK_START_TEST(ba_test_playback_device_unplug) {
 	ck_assert_int_eq(test_pcm_close(&sp_ba_mock, pcm), 0);
 
 }
-CK_END_TEST
 
 int main(int argc, char * argv[]) {
 	preload(argc, argv, ".libs/libalsaloader.so");
@@ -1173,10 +1152,6 @@ int main(int argc, char * argv[]) {
 		{ "rate", required_argument, NULL, 'r' },
 		{ 0, 0, 0, 0 },
 	};
-
-	bool run_capture = false;
-	bool run_playback = false;
-	bool run_unplug = false;
 
 	while ((opt = getopt_long(argc, argv, opts, longopts, NULL)) != -1)
 		switch (opt) {
@@ -1204,26 +1179,23 @@ int main(int argc, char * argv[]) {
 			break;
 		default:
 			fprintf(stderr, "Try '%s --help' for more information.\n", argv[0]);
-			return 1;
+			return EXIT_FAILURE;
 		}
 
 	g_autofree char * argv_0 = strdup(argv[0]);
 	snprintf(bluealsad_mock_path, sizeof(bluealsad_mock_path),
 	         "%s/mock/bluealsad-mock", dirname(argv_0));
 
-	if (argc == optind) {
-		run_capture = true;
-		run_playback = true;
-	}
-	else {
-		for (; optind < argc; optind++) {
-			if (strcmp(argv[optind], "capture") == 0)
-				run_capture = true;
-			else if (strcmp(argv[optind], "playback") == 0)
-				run_playback = true;
-			else if (strcmp(argv[optind], "unplug") == 0)
-				run_unplug = true;
-		}
+	g_autofree char * tags;
+	if ((tags = optind < argc ? g_strjoinv(" ", &argv[optind]) : NULL) != NULL)
+		/* Normalize to lower case since tags are case sensitive. */
+		for (char * p = tags; *p != '\0'; p++)
+			*p = tolower(*p);
+
+	/* By default run only capture and playback tests. */
+	if (setenv("CK_INCLUDE_TAGS", tags != NULL ? tags : "capture playback", tags != NULL) == -1) {
+		fprintf(stderr, "Couldn't set CK_INCLUDE_TAGS: %s\n", strerror(errno));
+		return EXIT_FAILURE;
 	}
 
 	struct sigaction sigact = { .sa_handler = SIG_IGN };
@@ -1232,44 +1204,34 @@ int main(int argc, char * argv[]) {
 	Suite * s = suite_create(__FILE__);
 	g_autoptr(SRunner) sr = srunner_create(s);
 
-	if (run_capture) {
-		TCase * tc = tcase_create("capture");
-		tcase_add_test(tc, dump_capture);
-		tcase_add_test(tc, test_capture_start);
-		tcase_add_test(tc, test_capture_drain);
-		tcase_add_test(tc, test_capture_pause);
-		tcase_add_test(tc, test_capture_overrun);
-		tcase_add_test(tc, test_capture_poll);
-		suite_add_tcase(s, tc);
-	}
+	suite_add_test(s, dump_capture, "capture", NULL);
+	suite_add_test(s, test_capture_start, "capture", NULL);
+	suite_add_test(s, test_capture_drain, "capture", NULL);
+	suite_add_test(s, test_capture_pause, "capture", NULL);
+	suite_add_test(s, test_capture_overrun, "capture", NULL);
+	suite_add_test(s, test_capture_poll, "capture", NULL);
 
-	if (run_playback) {
-		TCase * tc = tcase_create("playback");
-		tcase_add_test(tc, dump_playback);
-		tcase_add_test(tc, ba_test_playback_hw_constraints);
-		tcase_add_test(tc, ba_test_playback_channel_maps);
-		tcase_add_test(tc, ba_test_playback_no_codec_selected);
-		tcase_add_test(tc, ba_test_playback_no_such_device);
-		tcase_add_test(tc, ba_test_playback_extra_setup);
-		tcase_add_test(tc, test_playback_hw_set_free);
-		tcase_add_test(tc, test_playback_start);
-		tcase_add_test(tc, test_playback_drain);
-		tcase_add_test(tc, test_playback_drain_not_started);
-		tcase_add_test(tc, test_playback_drain_nonblock);
-		tcase_add_test(tc, test_playback_pause);
-		tcase_add_test(tc, test_playback_reset);
-		tcase_add_test(tc, test_playback_underrun);
-		tcase_add_test(tc, ba_test_playback_device_unplug);
-		suite_add_tcase(s, tc);
-	}
+	suite_add_test(s, dump_playback, "playback", NULL);
+	suite_add_test(s, ba_test_playback_hw_constraints, "playback", NULL);
+	suite_add_test(s, ba_test_playback_channel_maps, "playback", NULL);
+	suite_add_test(s, ba_test_playback_no_codec_selected, "playback", NULL);
+	suite_add_test(s, ba_test_playback_no_such_device, "playback", NULL);
+	suite_add_test(s, ba_test_playback_extra_setup, "playback", NULL);
+	suite_add_test(s, test_playback_hw_set_free, "playback", NULL);
+	suite_add_test(s, test_playback_start, "playback", NULL);
+	suite_add_test(s, test_playback_drain, "playback", NULL);
+	suite_add_test(s, test_playback_drain_not_started, "playback", NULL);
+	suite_add_test(s, test_playback_drain_nonblock, "playback", NULL);
+	suite_add_test(s, test_playback_pause, "playback", NULL);
+	suite_add_test(s, test_playback_reset, "playback", NULL);
+	suite_add_test(s, test_playback_underrun, "playback", NULL);
+	suite_add_test(s, ba_test_playback_device_unplug, "playback", NULL);
 
-	if (run_unplug) {
-		TCase * tc = tcase_create("unplug");
-		tcase_add_test(tc, reference_playback_device_unplug);
-		suite_add_tcase(s, tc);
-	}
+	/* Special test for device unplug. This test can be run with a real PCM
+	 * device to check the behavior of ALSA when the device is unplugged. */
+	suite_add_test(s, reference_playback_device_unplug, "unplug", NULL);
 
-	srunner_run_all(sr, CK_ENV);
+	srunner_run_tagged(sr, NULL, NULL, NULL, NULL, CK_ENV);
 	int nf = srunner_ntests_failed(sr);
 
 	return nf == 0 ? 0 : 1;

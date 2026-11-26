@@ -40,7 +40,6 @@ CK_START_TEST(test_msbc_init) {
 	msbc_finish(NULL);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_msbc_encode_decode) {
 
@@ -107,7 +106,6 @@ CK_START_TEST(test_msbc_encode_decode) {
 	msbc_finish(&msbc);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_msbc_decode_plc) {
 
@@ -184,28 +182,23 @@ CK_START_TEST(test_msbc_decode_plc) {
 	msbc_finish(&msbc);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_msbc_stderr) {
 	ck_assert_str_eq(msbc_strerror(0), "Success");
 	ck_assert_str_eq(msbc_strerror(-EINVAL), "Invalid argument");
 }
-CK_END_TEST
 
 int main(void) {
 
 	Suite * s = suite_create(__FILE__);
-	TCase * tc = tcase_create(__FILE__);
 	SRunner * sr = srunner_create(s);
 
-	suite_add_tcase(s, tc);
+	suite_add_test(s, test_msbc_init, NULL, NULL);
+	suite_add_test(s, test_msbc_encode_decode, NULL, NULL);
+	suite_add_test(s, test_msbc_decode_plc, NULL, NULL);
+	suite_add_test(s, test_msbc_stderr, NULL, NULL);
 
-	tcase_add_test(tc, test_msbc_init);
-	tcase_add_test(tc, test_msbc_encode_decode);
-	tcase_add_test(tc, test_msbc_decode_plc);
-	tcase_add_test(tc, test_msbc_stderr);
-
-	srunner_run_all(sr, CK_ENV);
+	srunner_run_tagged(sr, NULL, NULL, NULL, NULL, CK_ENV);
 	int nf = srunner_ntests_failed(sr);
 
 	return nf == 0 ? 0 : 1;

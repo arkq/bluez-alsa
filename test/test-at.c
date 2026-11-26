@@ -19,7 +19,6 @@ CK_START_TEST(test_at_type2str) {
 	ck_assert_str_eq(at_type2str(AT_TYPE_RAW), "RAW");
 	ck_assert_str_eq(at_type2str(AT_TYPE_RESP), "RESP");
 }
-CK_END_TEST
 
 CK_START_TEST(test_at_build) {
 
@@ -40,7 +39,6 @@ CK_START_TEST(test_at_build) {
 	ck_assert_str_eq(at_build(buffer, sizeof(buffer), AT_TYPE_RESP, NULL, "OK"), "\r\nOK\r\n");
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_at_parse_invalid) {
 	struct bt_at at;
@@ -50,7 +48,6 @@ CK_START_TEST(test_at_parse_invalid) {
 	ck_assert_ptr_null(at_parse("\r\r", &at));
 	ck_assert_ptr_null(at_parse("\r\nOK", &at));
 }
-CK_END_TEST
 
 CK_START_TEST(test_at_parse_cmd) {
 	struct bt_at at;
@@ -60,7 +57,6 @@ CK_START_TEST(test_at_parse_cmd) {
 	ck_assert_str_eq(at.command, "+CLCC");
 	ck_assert_ptr_null(at.value);
 }
-CK_END_TEST
 
 CK_START_TEST(test_at_parse_cmd_get) {
 	struct bt_at at;
@@ -70,7 +66,6 @@ CK_START_TEST(test_at_parse_cmd_get) {
 	ck_assert_str_eq(at.command, "+COPS");
 	ck_assert_ptr_null(at.value);
 }
-CK_END_TEST
 
 CK_START_TEST(test_at_parse_cmd_set) {
 	struct bt_at at;
@@ -80,7 +75,6 @@ CK_START_TEST(test_at_parse_cmd_set) {
 	ck_assert_str_eq(at.command, "+CLCK");
 	ck_assert_str_eq(at.value, "\"SC\",0,\"1234\"");
 }
-CK_END_TEST
 
 CK_START_TEST(test_at_parse_cmd_test) {
 	struct bt_at at;
@@ -90,7 +84,6 @@ CK_START_TEST(test_at_parse_cmd_test) {
 	ck_assert_str_eq(at.command, "+COPS");
 	ck_assert_ptr_null(at.value);
 }
-CK_END_TEST
 
 CK_START_TEST(test_at_parse_resp) {
 	struct bt_at at;
@@ -100,7 +93,6 @@ CK_START_TEST(test_at_parse_resp) {
 	ck_assert_str_eq(at.command, "+CIND");
 	ck_assert_str_eq(at.value, "0,0,1,4,0,4,0");
 }
-CK_END_TEST
 
 CK_START_TEST(test_at_parse_resp_empty) {
 	struct bt_at at;
@@ -110,7 +102,6 @@ CK_START_TEST(test_at_parse_resp_empty) {
 	ck_assert_str_eq(at.command, "+CIND");
 	ck_assert_str_eq(at.value, "");
 }
-CK_END_TEST
 
 CK_START_TEST(test_at_parse_resp_unsolicited) {
 	struct bt_at at;
@@ -120,7 +111,6 @@ CK_START_TEST(test_at_parse_resp_unsolicited) {
 	ck_assert_str_eq(at.command, "");
 	ck_assert_str_eq(at.value, "RING");
 }
-CK_END_TEST
 
 CK_START_TEST(test_at_parse_case_sensitivity) {
 	struct bt_at at;
@@ -130,7 +120,6 @@ CK_START_TEST(test_at_parse_case_sensitivity) {
 	ck_assert_str_eq(at.command, "+TEST");
 	ck_assert_str_eq(at.value, "VaLuE");
 }
-CK_END_TEST
 
 CK_START_TEST(test_at_parse_multiple_cmds) {
 	struct bt_at at;
@@ -141,7 +130,6 @@ CK_START_TEST(test_at_parse_multiple_cmds) {
 	ck_assert_str_eq(at.command, "");
 	ck_assert_str_eq(at.value, "OK");
 }
-CK_END_TEST
 
 CK_START_TEST(test_at_parse_set_bia) {
 
@@ -166,7 +154,6 @@ CK_START_TEST(test_at_parse_set_bia) {
 	ck_assert_mem_eq(state, state_ok4, sizeof(state));
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_at_parse_get_cind) {
 
@@ -189,7 +176,6 @@ CK_START_TEST(test_at_parse_get_cind) {
 	ck_assert_int_eq(at_parse_get_cind("(incorrect,1-2)", indmap), -1);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_at_parse_set_cmer) {
 
@@ -217,7 +203,6 @@ CK_START_TEST(test_at_parse_set_cmer) {
 	ck_assert_int_eq(at_parse_set_cmer("3,error", cmer), -1);
 
 }
-CK_END_TEST
 
 CK_START_TEST(test_at_parse_set_xapl) {
 
@@ -237,34 +222,30 @@ CK_START_TEST(test_at_parse_set_xapl) {
 	ck_assert_int_eq(at_parse_set_xapl("ABCD-1234,10", &vendor, &product, &ver, &features), -1);
 
 }
-CK_END_TEST
 
 int main(void) {
 
 	Suite * s = suite_create(__FILE__);
-	TCase * tc = tcase_create(__FILE__);
 	g_autoptr(SRunner) sr = srunner_create(s);
 
-	suite_add_tcase(s, tc);
+	suite_add_test(s, test_at_type2str, NULL, NULL);
+	suite_add_test(s, test_at_build, NULL, NULL);
+	suite_add_test(s, test_at_parse_invalid, NULL, NULL);
+	suite_add_test(s, test_at_parse_cmd, NULL, NULL);
+	suite_add_test(s, test_at_parse_cmd_get, NULL, NULL);
+	suite_add_test(s, test_at_parse_cmd_set, NULL, NULL);
+	suite_add_test(s, test_at_parse_cmd_test, NULL, NULL);
+	suite_add_test(s, test_at_parse_resp, NULL, NULL);
+	suite_add_test(s, test_at_parse_resp_empty, NULL, NULL);
+	suite_add_test(s, test_at_parse_resp_unsolicited, NULL, NULL);
+	suite_add_test(s, test_at_parse_case_sensitivity, NULL, NULL);
+	suite_add_test(s, test_at_parse_multiple_cmds, NULL, NULL);
+	suite_add_test(s, test_at_parse_set_bia, NULL, NULL);
+	suite_add_test(s, test_at_parse_get_cind, NULL, NULL);
+	suite_add_test(s, test_at_parse_set_cmer, NULL, NULL);
+	suite_add_test(s, test_at_parse_set_xapl, NULL, NULL);
 
-	tcase_add_test(tc, test_at_type2str);
-	tcase_add_test(tc, test_at_build);
-	tcase_add_test(tc, test_at_parse_invalid);
-	tcase_add_test(tc, test_at_parse_cmd);
-	tcase_add_test(tc, test_at_parse_cmd_get);
-	tcase_add_test(tc, test_at_parse_cmd_set);
-	tcase_add_test(tc, test_at_parse_cmd_test);
-	tcase_add_test(tc, test_at_parse_resp);
-	tcase_add_test(tc, test_at_parse_resp_empty);
-	tcase_add_test(tc, test_at_parse_resp_unsolicited);
-	tcase_add_test(tc, test_at_parse_case_sensitivity);
-	tcase_add_test(tc, test_at_parse_multiple_cmds);
-	tcase_add_test(tc, test_at_parse_set_bia);
-	tcase_add_test(tc, test_at_parse_get_cind);
-	tcase_add_test(tc, test_at_parse_set_cmer);
-	tcase_add_test(tc, test_at_parse_set_xapl);
-
-	srunner_run_all(sr, CK_ENV);
+	srunner_run_tagged(sr, NULL, NULL, NULL, NULL, CK_ENV);
 	int nf = srunner_ntests_failed(sr);
 
 	return nf == 0 ? 0 : 1;

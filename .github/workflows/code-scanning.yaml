@@ -182,6 +182,7 @@ jobs:
       uses: redhat-plumbers-in-action/differential-shellcheck@v5
       with:
         token: ${{ secrets.GITHUB_TOKEN }}
+        strict-check-on-push: true
 
   spellcheck:
     runs-on: ubuntu-latest
