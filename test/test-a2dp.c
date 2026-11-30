@@ -8,14 +8,14 @@
 # include <config.h>
 #endif
 
+#include <check.h>
 #include <errno.h>
+#include <glib.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
-
-#include <check.h>
-#include <glib.h>
+#include <sys/types.h>
 
 #include "a2dp.h"
 #include "a2dp-aac.h"
