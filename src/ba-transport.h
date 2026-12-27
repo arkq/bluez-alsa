@@ -174,6 +174,8 @@ struct ba_transport {
 					const struct a2dp_sep * sep;
 					/* selected codec configuration */
 					a2dp_t configuration;
+					/* associated bluez SEP codec is being reconfigured. */
+					bool reconfiguring;
 				} a2dp;
 #if ENABLE_ASHA
 				struct {

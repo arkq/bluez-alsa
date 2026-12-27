@@ -773,6 +773,15 @@ static void bluealsa_pcm_select_codec(GDBusMethodInvocation * inv, void * userda
 	 * selection on the transport level. */
 	pthread_mutex_lock(&t->codec_select_client_mtx);
 
+	/* If some other client has just reconfigured the codec for this bluez transport
+	 * then the given pcm is no longer valid and so this client must try again. */
+	if (BA_TRANSPORT_PROFILE_IS_MEDIA_A2DP(t)) {
+		if (t->media.a2dp.reconfiguring) {
+			errno = EBUSY;
+			goto fail;
+		}
+	}
+
 	a2dp_t a2dp_configuration = { 0 };
 	size_t a2dp_configuration_size = 0;
 	unsigned int channels = 0;

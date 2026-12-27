@@ -461,7 +461,8 @@ static void bluez_endpoint_set_configuration(GDBusMethodInvocation * inv, void *
 	const struct a2dp_sep * sep = dbus_obj->sep;
 
 	struct ba_adapter * a = NULL;
-	struct ba_transport * t = NULL;
+	struct ba_transport * t_new = NULL;
+	struct ba_transport * t_old = NULL;
 	struct ba_device * d = NULL;
 
 	enum bluez_media_transport_state state = 0xFFFF;
@@ -558,54 +559,63 @@ static void bluez_endpoint_set_configuration(GDBusMethodInvocation * inv, void *
 		d->sep_configs = bluez_adapter_get_device_sep_configs(b_adapter, &addr);
 	}
 
-	if ((t = ba_transport_lookup(d, transport_path)) != NULL &&
+	if ((t_old = ba_transport_lookup(d, transport_path)) != NULL &&
 	    dbus_obj->connected) {
 		error("Transport already configured: %s", transport_path);
 		goto fail;
 	}
 
-	if ((t = ba_transport_new_a2dp(d, dbus_obj->profile, sender, transport_path,
-	                               sep, &configuration)) == NULL) {
+	if ((t_new = ba_transport_new_a2dp(d, dbus_obj->profile, sender, transport_path,
+	                                   sep, &configuration)) == NULL) {
 		error("Couldn't create new transport: %s", strerror(errno));
 		goto fail;
 	}
 
+	/* When a SEP codec configuration is changed the client that requested the change
+	 * is still connected to the old ba_transport instance, holding a reference to it
+	 * and having a lock on its codec_select_client_mtx mutex. As both old and new
+	 * ba_transports are identified with the same bluez transport object path it is
+	 * necessary to prevent the old ba_tansport from detaching that path from its
+	 * device. */
+	if (t_old != NULL)
+		t_old->media.a2dp.reconfiguring = true;
+
 	/* Skip volume level initialization in case of A2DP/ASHA Source
 	 * profile and software volume control. */
-	if (!(t->profile & (
+	if (!(t_new->profile & (
 					BA_TRANSPORT_PROFILE_A2DP_SOURCE |
 #if ENABLE_ASHA
 					BA_TRANSPORT_PROFILE_ASHA_SOURCE |
 #endif
-					0) && t->media.pcm.soft_volume)) {
+					0) && t_new->media.pcm.soft_volume)) {
 
 		/* Volume rage for A2DP and ASHA is the same. */
 		const int level =
 			ba_transport_pcm_volume_range_to_level(volume, BLUEZ_MEDIA_TRANSPORT_A2DP_VOLUME_MAX);
 
-		pthread_mutex_lock(&t->media.pcm.mutex);
-		for (size_t i = 0; i < t->media.pcm.channels; i++)
-			ba_transport_pcm_volume_set(&t->media.pcm.volume[i], &level, NULL, NULL);
-		pthread_mutex_unlock(&t->media.pcm.mutex);
+		pthread_mutex_lock(&t_new->media.pcm.mutex);
+		for (size_t i = 0; i < t_new->media.pcm.channels; i++)
+			ba_transport_pcm_volume_set(&t_new->media.pcm.volume[i], &level, NULL, NULL);
+		pthread_mutex_unlock(&t_new->media.pcm.mutex);
 
 	}
 
-	t->media.bluez_dbus_sep_path = dbus_obj->path;
-	t->media.delay_reporting = delay_reporting;
-	t->media.delay = delay;
-	t->media.volume = volume;
+	t_new->media.bluez_dbus_sep_path = dbus_obj->path;
+	t_new->media.delay_reporting = delay_reporting;
+	t_new->media.delay = delay;
+	t_new->media.volume = volume;
 
 	debug("%s configured for device %s",
-	      ba_transport_debug_name(t),
+	      ba_transport_debug_name(t_new),
 	      batostr_(&d->addr));
 	hexdump("A2DP selected configuration blob",
 	        &configuration, sep->config.caps_size);
 	debug("PCM configuration: channels=%u rate=%u",
-	      t->media.pcm.channels, t->media.pcm.rate);
+	      t_new->media.pcm.channels, t_new->media.pcm.rate);
 	debug("Delay reporting: %s",
 	      delay_reporting ? "supported" : "unsupported");
 
-	ba_transport_set_media_state(t, state);
+	ba_transport_set_media_state(t_new, state);
 
 	bluez_dbus_object_data_device_set(dbus_obj, d);
 	dbus_obj->connected = true;
@@ -622,8 +632,10 @@ final:
 		ba_adapter_unref(a);
 	if (d != NULL)
 		ba_device_unref(d);
-	if (t != NULL)
-		ba_transport_unref(t);
+	if (t_new != NULL)
+		ba_transport_unref(t_new);
+	if (t_old != NULL)
+		ba_transport_unref(t_old);
 	g_variant_iter_free(properties);
 	if (value != NULL)
 		g_variant_unref(value);

@@ -230,6 +230,8 @@ static int transport_thread_manager_send_command(struct ba_transport * t,
 
 static void transport_detach(void * ptr) {
 	struct ba_transport * t = ptr;
+	if (BA_TRANSPORT_PROFILE_IS_MEDIA_A2DP(t) && t->media.a2dp.reconfiguring)
+		return;
 	/* Detach transport from the device. */
 	g_hash_table_steal(t->d->transports, t->bluez_dbus_path);
 }
