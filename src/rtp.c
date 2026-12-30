@@ -48,6 +48,7 @@ void * rtp_a2dp_init(
 
 void * rtp_a2dp_get_payload(
 		const rtp_header_t * hdr,
+		size_t ph_size,
 		size_t len) {
 
 	if (len < sizeof(*hdr))
@@ -63,7 +64,11 @@ void * rtp_a2dp_get_payload(
 	if (len < sizeof(*hdr) + hdr->cc * sizeof(uint32_t))
 		return errno = EMSGSIZE, NULL;
 
-	return (void *)&hdr->csrc[hdr->cc];
+	void * payload = (void *)&hdr->csrc[hdr->cc];
+	if ((uint8_t *)payload - (uint8_t *)hdr + ph_size > len)
+		return errno = EMSGSIZE, NULL;
+
+	return payload;
 }
 
 void rtp_state_init(

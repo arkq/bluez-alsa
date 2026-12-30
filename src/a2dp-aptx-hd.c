@@ -288,7 +288,7 @@ void * a2dp_aptx_hd_dec_thread(struct ba_transport_pcm * t_pcm) {
 
 		const uint8_t * rtp_payload;
 		const rtp_header_t * rtp_header = bt.data;
-		if ((rtp_payload = rtp_a2dp_get_payload(rtp_header, len)) == NULL) {
+		if ((rtp_payload = rtp_a2dp_get_payload(rtp_header, 0, len)) == NULL) {
 			warn("Invalid RTP packet: %s", strerror(errno));
 			continue;
 		}

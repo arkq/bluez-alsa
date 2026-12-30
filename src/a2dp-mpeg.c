@@ -435,7 +435,8 @@ void * a2dp_mpeg_dec_thread(struct ba_transport_pcm * t_pcm) {
 
 		const rtp_header_t * rtp_header = bt.data;
 		const rtp_mpeg_audio_header_t * rtp_mpeg_header;
-		if ((rtp_mpeg_header = rtp_a2dp_get_payload(rtp_header, len)) == NULL) {
+		if ((rtp_mpeg_header = rtp_a2dp_get_payload(rtp_header, sizeof(*rtp_mpeg_header),
+		                                            len)) == NULL) {
 			warn("Invalid RTP packet: %s", strerror(errno));
 			continue;
 		}

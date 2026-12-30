@@ -135,8 +135,8 @@ void * a2dp_opus_enc_thread(struct ba_transport_pcm * t_pcm) {
 	const unsigned int channels = t_pcm->channels;
 	const unsigned int rate = t_pcm->rate;
 	const unsigned int opus_frame_dms = a2dp_opus_get_frame_dms(configuration);
-	const size_t opus_frame_pcm_samples = opus_frame_dms * rate / 10000;
-	const size_t opus_frame_pcm_frames = opus_frame_pcm_samples / channels;
+	const size_t opus_frame_pcm_frames = opus_frame_dms * rate / 10000;
+	const size_t opus_frame_pcm_samples = opus_frame_pcm_frames * channels;
 
 	int err;
 	if ((opus = opus_encoder_create(rate, channels, OPUS_APPLICATION_AUDIO, &err)) == NULL ||
@@ -281,7 +281,8 @@ void * a2dp_opus_dec_thread(struct ba_transport_pcm * t_pcm) {
 	const unsigned int channels = t_pcm->channels;
 	const unsigned int rate = t_pcm->rate;
 	const unsigned int opus_frame_dms = a2dp_opus_get_frame_dms(configuration);
-	const size_t opus_frame_pcm_samples = opus_frame_dms * rate / 10000;
+	const size_t opus_frame_pcm_frames = opus_frame_dms * rate / 10000;
+	const size_t opus_frame_pcm_samples = opus_frame_pcm_frames * channels;
 
 	int err;
 	if ((opus = opus_decoder_create(rate, channels, &err)) == NULL ||
@@ -324,7 +325,8 @@ void * a2dp_opus_dec_thread(struct ba_transport_pcm * t_pcm) {
 
 		const rtp_header_t * rtp_header = bt.data;
 		const rtp_media_header_t * rtp_media_header;
-		if ((rtp_media_header = rtp_a2dp_get_payload(rtp_header, len)) == NULL) {
+		if ((rtp_media_header = rtp_a2dp_get_payload(rtp_header, sizeof(*rtp_media_header),
+		                                             len)) == NULL) {
 			warn("Invalid RTP packet: %s", strerror(errno));
 			continue;
 		}
@@ -341,7 +343,7 @@ void * a2dp_opus_dec_thread(struct ba_transport_pcm * t_pcm) {
 		size_t rtp_payload_len = len - (rtp_payload - (uint8_t *)bt.data);
 
 		if ((len = opus_decode(opus, rtp_payload, rtp_payload_len,
-		                       pcm.data, ffb_blen_in(&pcm), 0)) < 0) {
+		                       pcm.data, opus_frame_pcm_frames, 0)) < 0) {
 			error("Opus decoding error: %s", opus_strerror(len));
 			break;
 		}

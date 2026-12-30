@@ -50,22 +50,27 @@ CK_START_TEST(test_rtp_a2dp_get_payload) {
 	uint8_t * payload;
 
 	/* Verify out-of-bounds read. */
-	ck_assert_ptr_null(rtp_a2dp_get_payload(header, 8));
+	ck_assert_ptr_null(rtp_a2dp_get_payload(header, 0, 8));
 	ck_assert_int_eq(errno, EINVAL);
 
 #if ENABLE_PAYLOADCHECK
 	/* Verify that RTP with invalid payload type is discarded. */
-	ck_assert_ptr_null(rtp_a2dp_get_payload(header, sizeof(buffer)));
+	ck_assert_ptr_null(rtp_a2dp_get_payload(header, 0, sizeof(buffer)));
 	ck_assert_int_eq(errno, EMEDIUMTYPE);
 #endif
 
 	header->paytype = 96;
-	ck_assert_ptr_nonnull(payload = rtp_a2dp_get_payload(header, sizeof(buffer)));
+	ck_assert_ptr_nonnull(payload = rtp_a2dp_get_payload(header, 0, sizeof(buffer)));
 	ck_assert_int_eq(payload[0], 12);
+
+	/* Verify RTP payload header size validation. */
+	ck_assert_ptr_nonnull(rtp_a2dp_get_payload(header, 4, sizeof(rtp_header_t) + 4));
+	ck_assert_ptr_null(rtp_a2dp_get_payload(header, 4, sizeof(rtp_header_t) + 3));
+	ck_assert_int_eq(errno, EMSGSIZE);
 
 	header->cc = 12;
 	/* Verify out-of-bounds read when CSRC count is set. */
-	ck_assert_ptr_null(rtp_a2dp_get_payload(header, sizeof(buffer)));
+	ck_assert_ptr_null(rtp_a2dp_get_payload(header, 0, sizeof(buffer)));
 	ck_assert_int_eq(errno, EMSGSIZE);
 
 }

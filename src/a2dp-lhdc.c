@@ -478,7 +478,8 @@ void * a2dp_lhdc_dec_thread(struct ba_transport_pcm * t_pcm) {
 
 		const rtp_header_t * rtp_header = bt.data;
 		const rtp_lhdc_media_header_t * rtp_lhdc_media_header;
-		if ((rtp_lhdc_media_header = rtp_a2dp_get_payload(rtp_header, len)) == NULL) {
+		if ((rtp_lhdc_media_header = rtp_a2dp_get_payload(rtp_header, sizeof(*rtp_lhdc_media_header),
+		                                                  len)) == NULL) {
 			warn("Invalid RTP packet: %s", strerror(errno));
 			continue;
 		}

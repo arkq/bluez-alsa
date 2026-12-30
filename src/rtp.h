@@ -97,11 +97,14 @@ void * rtp_a2dp_init(
  * Get A2DP RTP header payload data.
  *
  * @param hdr The pointer to data with RTP header.
+ * @param ph_size The optional size of the RTP payload header which shall be
+ *   presented before the actual payload data.
  * @param len The total length of the RTP packet (header + payload).
  * @return On success, this function returns pointer to data just after
  *   the RTP header. On failure, NULL is returned. */
 void * rtp_a2dp_get_payload(
 		const rtp_header_t * hdr,
+		size_t ph_size,
 		size_t len);
 
 /* Structure for storing local state

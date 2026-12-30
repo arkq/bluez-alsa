@@ -492,7 +492,7 @@ void * a2dp_aac_dec_thread(struct ba_transport_pcm * t_pcm) {
 
 		const uint8_t * rtp_latm;
 		const rtp_header_t * rtp_header = bt.data;
-		if ((rtp_latm = rtp_a2dp_get_payload(rtp_header, len)) == NULL) {
+		if ((rtp_latm = rtp_a2dp_get_payload(rtp_header, 0, len)) == NULL) {
 			warn("Invalid RTP packet: %s", strerror(errno));
 			continue;
 		}
@@ -541,7 +541,7 @@ void * a2dp_aac_dec_thread(struct ba_transport_pcm * t_pcm) {
 
 		if ((err = aacDecoder_Fill(handle, (uint8_t **)&latm.data, &data_len, &valid)) != AAC_DEC_OK)
 			error("AAC buffer fill error: %s", aacdec_strerror(err));
-		else if ((err = aacDecoder_DecodeFrame(handle, pcm.tail, ffb_blen_in(&pcm), 0)) != AAC_DEC_OK)
+		else if ((err = aacDecoder_DecodeFrame(handle, pcm.tail, ffb_len_in(&pcm), 0)) != AAC_DEC_OK)
 			error("AAC decode frame error: %s", aacdec_strerror(err));
 		else if ((info = aacDecoder_GetStreamInfo(handle)) == NULL)
 			error("Couldn't get AAC stream info");

@@ -192,6 +192,12 @@ void * asha_g722_dec_thread(struct ba_transport_pcm * t_pcm) {
 		if (!ba_transport_pcm_is_active(t_pcm))
 			continue;
 
+		/* Every G.722 byte is decoded to two PCM samples. */
+		if (payload_len > ffb_len_in(&pcm) / 2) {
+			warn("Invalid ASHA payload length: %zu", payload_len);
+			continue;
+		}
+
 		size_t samples = g722_decode(state, pcm.data, payload, payload_len);
 
 		io_pcm_scale(t_pcm, pcm.data, samples);
