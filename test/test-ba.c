@@ -313,6 +313,54 @@ static error_code_t sep_transport_init(struct ba_transport * t) {
 	return ERROR_CODE_OK;
 }
 
+CK_START_TEST(test_ba_transport_reconfigure) {
+
+	struct ba_adapter * a;
+	ck_assert_ptr_nonnull(a = ba_adapter_new(0));
+	struct ba_device * d;
+	ck_assert_ptr_nonnull(d = ba_device_new(a, BDADDR_ANY));
+	ck_assert_int_eq(storage_device_clear(d), 0);
+
+	struct a2dp_sep sep = {
+		.config = { .type = A2DP_SINK, .codec_id = A2DP_CODEC_SBC },
+		.transport_init = sep_transport_init,
+	};
+	a2dp_sbc_t configuration = { .channel_mode = SBC_CHANNEL_MODE_STEREO };
+	struct ba_transport * t;
+	ck_assert_ptr_nonnull(t = ba_transport_new_a2dp(d, BA_TRANSPORT_PROFILE_A2DP_SINK,
+	                                                ":owner", "/a2dp", &sep, &configuration));
+
+	for (int i = 0; i < 10; i++) {
+		/* Simulate an in-flight D-Bus call holding the old transport alive. */
+		struct ba_transport * old = ba_transport_ref(t);
+		ba_transport_destroy(t);
+		ck_assert_ptr_null(ba_transport_lookup(d, "/a2dp"));
+
+		ck_assert_ptr_nonnull(t = ba_transport_new_a2dp(d, BA_TRANSPORT_PROFILE_A2DP_SINK,
+		                                                ":owner", "/a2dp", &sep, &configuration));
+		ba_transport_unref(old);
+		struct ba_transport * current = ba_transport_lookup(d, "/a2dp");
+		ck_assert_ptr_eq(current, t);
+		ba_transport_unref(current);
+		ck_assert_int_eq(atomic_load(&d->_rc.count), 2);
+	}
+
+	/* Even a late unref of a replaced transport must not detach its successor. */
+	struct ba_transport * old = t;
+	ck_assert_ptr_nonnull(t = ba_transport_new_a2dp(d, BA_TRANSPORT_PROFILE_A2DP_SINK,
+	                                                ":owner", "/a2dp", &sep, &configuration));
+	ba_transport_unref(old);
+	struct ba_transport * current = ba_transport_lookup(d, "/a2dp");
+	ck_assert_ptr_eq(current, t);
+	ba_transport_unref(current);
+	ck_assert_int_eq(atomic_load(&d->_rc.count), 2);
+
+	ba_transport_destroy(t);
+	ba_device_unref(d);
+	ba_adapter_unref(a);
+	ck_assert_ptr_null(ba_adapter_lookup(0));
+}
+
 CK_START_TEST(test_ba_transport_pcm_volume) {
 
 	struct ba_adapter * a;
@@ -499,6 +547,7 @@ int main(void) {
 	suite_add_test(s, test_ba_transport_sco_default_codec, NULL, NULL);
 	suite_add_test(s, test_ba_transport_threads_sync_termination, NULL, NULL);
 	suite_add_test(s, test_ba_transport_pcm_format, NULL, NULL);
+	suite_add_test(s, test_ba_transport_reconfigure, NULL, NULL);
 	suite_add_test(s, test_ba_transport_pcm_volume, NULL, NULL);
 	suite_add_test(s, test_cascade_free, NULL, NULL);
 	suite_add_test(s, test_storage, NULL, NULL);

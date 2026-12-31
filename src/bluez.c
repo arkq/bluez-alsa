@@ -558,8 +558,7 @@ static void bluez_endpoint_set_configuration(GDBusMethodInvocation * inv, void *
 		d->sep_configs = bluez_adapter_get_device_sep_configs(b_adapter, &addr);
 	}
 
-	if ((t = ba_transport_lookup(d, transport_path)) != NULL &&
-	    dbus_obj->connected) {
+	if ((t = ba_transport_lookup(d, transport_path)) != NULL) {
 		error("Transport already configured: %s", transport_path);
 		goto fail;
 	}

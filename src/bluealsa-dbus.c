@@ -814,6 +814,17 @@ static void bluealsa_pcm_select_codec(GDBusMethodInvocation * inv, void * userda
 
 	if (BA_TRANSPORT_PROFILE_IS_MEDIA_A2DP(t)) {
 
+		/* A request may have been queued on an interface which was removed
+		 * while another client was changing the configuration. */
+		struct ba_transport * current = ba_transport_lookup(t->d, t->bluez_dbus_path);
+		bool attached = current == t;
+		if (current != NULL)
+			ba_transport_unref(current);
+		if (!attached) {
+			errmsg = "Transport no longer available";
+			goto fail;
+		}
+
 		/* support for Stream End-Points not enabled in BlueZ */
 		if (t->d->sep_configs == NULL) {
 			errmsg = "No BlueZ SEP support";
