@@ -230,8 +230,10 @@ static int transport_thread_manager_send_command(struct ba_transport * t,
 
 static void transport_detach(void * ptr) {
 	struct ba_transport * t = ptr;
-	/* Detach transport from the device. */
-	g_hash_table_steal(t->d->transports, t->bluez_dbus_path);
+	/* A newer transport may already be using the same BlueZ path. */
+	if (t->bluez_dbus_path != NULL &&
+	    g_hash_table_lookup(t->d->transports, t->bluez_dbus_path) == t)
+		g_hash_table_steal(t->d->transports, t->bluez_dbus_path);
 }
 
 /**
@@ -280,7 +282,7 @@ static struct ba_transport * transport_new(
 		goto fail;
 
 	pthread_mutex_lock(&device->transports_mutex);
-	g_hash_table_insert(device->transports, t->bluez_dbus_path, t);
+	g_hash_table_replace(device->transports, t->bluez_dbus_path, t);
 	pthread_mutex_unlock(&device->transports_mutex);
 
 	return t;
@@ -815,6 +817,10 @@ struct ba_transport * ba_transport_lookup(
 /**
  * Unregister D-Bus interfaces, stop IO threads and release transport. */
 void ba_transport_destroy(struct ba_transport * t) {
+
+	pthread_mutex_lock(&t->d->transports_mutex);
+	transport_detach(t);
+	pthread_mutex_unlock(&t->d->transports_mutex);
 
 	/* Remove D-Bus interfaces, so no one will access
 	 * this transport during the destroy procedure. */
